@@ -2,34 +2,34 @@
 
 @layer base {
   :root {
-    --brand-primary: #14af81;
-    --brand-primary-hover: #10946d;
-    --brand-primary-light: #4ed7ae;
-    --brand-primary-pale: #e4f9f3;
-    --brand-primary-glow: rgba(20, 175, 129, 0.35);
+    --brand-primary: #18cb96;
+    --brand-primary-hover: #27524b;
+    --brand-primary-light: #8fb8ae;
+    --brand-primary-pale: #dcebe6;
+    --brand-primary-glow: rgb(24 203 150 / 0.35);
 
-    --brand-slate: #373643;
-    --brand-slate-light: #4f4e5e;
+    --brand-slate: #17322e;
+    --brand-slate-light: #27524b;
 
-    --bg-void: #0b091d;
-    --bg-surface: #0b091da1;
-    --bg-elevated: #0b091d;
-    --bg-hover: #171338;
+    --bg-void: #050a09;
+    --bg-surface: rgb(10 20 18 / 0.63);
+    --bg-elevated: #0a1412;
+    --bg-hover: #17322e;
 
-    --text-primary: #f6f6f8;
-    --text-secondary: #a4a2b2;
-    --text-muted: #6b697d;
+    --text-primary: #050a09;
+    --text-secondary: #27524b;
+    --text-muted: #4d7b73;
 
-    --border-subtle: rgba(255, 255, 255, 0.1);
-    --border-highlight: rgba(20, 175, 129, 0.35);
+    --border-subtle: rgb(23 50 46 / 0.16);
+    --border-highlight: rgb(24 203 150 / 0.35);
     --radius-pill: 9999px;
     --radius-card: 1.5rem;
     --radius-control: 0.75rem;
   }
 
   body {
-    background-color: var(--bg-void);
-    color: var(--text-primary);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
     overflow-x: clip;
   }
 
@@ -46,23 +46,24 @@
 
   ::selection {
     background-color: #18cb96;
-    color: #07070A;
+    color: #050a09;
   }
 }
 
 /* Glassmorphism & Surface Utilities */
 .glass-panel {
-  background: linear-gradient(180deg, rgba(22, 21, 32, 0.7) 0%, rgba(13, 13, 19, 0.85) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--border-subtle);
+  background: rgb(220 235 230 / 0.7);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--color-line);
 }
 
 .glass-panel-elevated {
-  background: linear-gradient(180deg, rgba(28, 27, 40, 0.75) 0%, rgba(16, 15, 24, 0.92) 100%);
+  background: rgb(220 235 230 / 0.94);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 24px 60px -30px rgb(5 10 9 / 0.35);
 }
 
 .glass-panel-interactive {
@@ -72,47 +73,42 @@
 }
 
 .glass-panel-interactive:hover {
-  border-color: rgba(24, 203, 150, 0.35);
-  box-shadow: 0 16px 48px -12px rgba(24, 203, 150, 0.2), 0 0 0 1px rgba(24, 203, 150, 0.15);
+  border-color: var(--color-em-line);
+  box-shadow: 0 22px 50px -24px rgb(5 10 9 / 0.3);
   transform: translateY(-3px);
 }
 
 /* Masterclass Button Halo & Micro-Interactions */
 .btn-primary-halo {
   position: relative;
-  background: #18cb96;
-  color: #07070a;
+  background: var(--color-em);
+  color: var(--color-ink);
   font-weight: 700;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 0 20px -2px rgba(24, 203, 150, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .btn-primary-halo:hover {
-  background: #1de9ad;
+  background: var(--color-paper);
+  color: var(--color-ink);
   transform: translateY(-2px);
-  box-shadow: 0 0 35px 2px rgba(24, 203, 150, 0.65), 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 .btn-primary-halo:active {
   transform: translateY(0);
-  box-shadow: 0 0 15px rgba(24, 203, 150, 0.3);
 }
 
 .btn-secondary-halo {
   position: relative;
-  background: rgba(255, 255, 255, 0.04);
-  color: #f6f6f8;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(16px);
+  background: transparent;
+  color: var(--color-char);
+  border: 1px solid var(--color-line);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-secondary-halo:hover {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(24, 203, 150, 0.4);
-  color: #ffffff;
+  background: var(--color-paper);
+  border-color: var(--color-char);
   transform: translateY(-2px);
-  box-shadow: 0 8px 30px -8px rgba(24, 203, 150, 0.25);
 }
 
 .btn-secondary-halo:active {
@@ -130,7 +126,7 @@
 
 /* Text Gradient Utilities */
 .text-gradient-white {
-  background: linear-gradient(180deg, #ffffff 30%, #a4a2b2 100%);
+  background: linear-gradient(180deg, var(--color-ink) 30%, var(--color-ink-soft) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -138,7 +134,7 @@
 }
 
 .text-gradient-emerald {
-  background: linear-gradient(135deg, #ffffff 0%, #63e3be 45%, #18cb96 100%);
+  background: linear-gradient(135deg, var(--color-mint) 0%, var(--color-em) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -169,12 +165,12 @@
 /* Focus Visible Utilities */
 .focus-ring:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #0B0B10, 0 0 0 4px #18CB96;
+  box-shadow: 0 0 0 2px #050A09, 0 0 0 4px #18CB96;
 }
 
 .focus-ring-emerald:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #0B0B10, 0 0 0 4px #18CB96;
+  box-shadow: 0 0 0 2px #050A09, 0 0 0 4px #18CB96;
 }
 
 /* Font Combo Utilities */
@@ -216,7 +212,7 @@
 }
 
 .brand-card-border {
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--color-line);
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -251,11 +247,11 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #00000b9c;
+  background: var(--color-paper);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgb(77 123 115 / 0.5);
   border-radius: 9999px;
 }
 
@@ -303,4 +299,129 @@
   box-shadow: 0 20px 50px -15px rgba(24, 203, 150, 0.25), 0 0 0 1px rgba(24, 203, 150, 0.2);
   border-color: rgba(24, 203, 150, 0.4);
   transform: translateY(-4px);
+}
+
+/* ==================================================================
+   DevCraft design system — "Assembled"
+   Brand palette (approx. share of the whole site):
+     ink      #050A09  deep charcoal   35%   main dark surface
+     night    #0A1412  forest black    15%   secondary dark surface
+     em       #18CB96  emerald         10%   accent, buttons, 3D V
+     forest   #17322E  deep forest      8%   depth, gradients, dark bands
+     pine     #27524B  emerald forest   7%   gradients, body text on light
+     teal     #4D7B73  muted teal       5%   tertiary text, rules
+     mint     #8FB8AE  soft mint        8%   light alt surface, text on dark
+     paper    #DCEBE6  off-white       12%   main light surface
+   Nothing outside these (transparency / gradients of them are fine).
+   ================================================================== */
+
+/* Colours are CSS variables (not inline) so a section can re-tint them. */
+@theme static {
+  --color-ink: #050a09;
+  --color-night: #0a1412;
+  --color-em: #18cb96;
+  --color-forest: #17322e;
+  --color-pine: #27524b;
+  --color-teal: #4d7b73;
+  --color-mint: #8fb8ae;
+  --color-paper: #dcebe6;
+
+  /* text roles */
+  --color-jet: #050a09;            /* headlines on light */
+  --color-char: #17322e;           /* body on light */
+  --color-char-soft: #27524b;      /* secondary on light */
+  --color-char-faint: #4d7b73;     /* labels on light */
+  --color-paper-soft: #8fb8ae;     /* secondary on dark */
+  --color-paper-faint: #4d7b73;    /* labels on dark */
+
+  /* rules / washes (transparency of palette colours) */
+  --color-rule: rgb(23 50 46 / 0.16);
+  --color-rule-strong: rgb(23 50 46 / 0.32);
+  --color-rule-light: rgb(220 235 230 / 0.12);
+  --color-em-wash: rgb(24 203 150 / 0.12);
+  --color-em-line: rgb(24 203 150 / 0.45);
+
+  /* legacy aliases (older components) mapped into the palette */
+  --color-ink-soft: #27524b;
+  --color-ink-faint: #4d7b73;
+  --color-line: rgb(23 50 46 / 0.16);
+  --color-mint-2: #8fb8ae;
+  --color-deep: #050a09;
+  --color-deep-2: #0a1412;
+  --color-on-deep: #dcebe6;
+  --color-on-deep-soft: #8fb8ae;
+  --color-line-deep: rgb(220 235 230 / 0.12);
+  --color-accent: #18cb96;
+  --color-accent-ink: #27524b;
+  --color-accent-bright: #18cb96;
+}
+
+@theme inline {
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------------- Section tones ----------------
+   Light: paper (off-white), mint (soft mint)
+   Dark:  ink (deep charcoal), night (forest black), forest (deep-forest gradient) */
+.t-paper { background: var(--color-paper); color: var(--color-char); }
+.t-mint {
+  background: var(--color-mint); color: var(--color-ink);
+  /* on mint, secondary text steps darker for contrast */
+  --color-char: #050a09; --color-char-soft: #17322e; --color-char-faint: #27524b;
+  --color-rule: rgb(5 10 9 / 0.14); --color-rule-strong: rgb(5 10 9 / 0.3);
+}
+.t-ink { background: var(--color-ink); color: var(--color-paper); }
+.t-night { background: var(--color-night); color: var(--color-paper); }
+.t-forest { background: linear-gradient(160deg, #27524b 0%, #17322e 45%, #0a1412 100%); color: var(--color-paper); }
+/* soft depth glow for dark bands (pine / forest, never neon) */
+.glow-depth {
+  background-image: radial-gradient(60% 50% at 85% 0%, rgb(39 82 75 / 0.55), transparent 70%),
+    radial-gradient(45% 40% at 0% 100%, rgb(23 50 46 / 0.6), transparent 70%);
+}
+
+/* legacy tone classes, remapped */
+.t-char { background: var(--color-night); color: var(--color-paper); }
+.t-jet { background: var(--color-ink); color: var(--color-paper); }
+.t-em { background: linear-gradient(160deg, #27524b 0%, #17322e 45%, #0a1412 100%); color: var(--color-paper); }
+.ds-paper, .ds-mint { background: var(--color-paper); color: var(--color-char); }
+.ds-deep { background: var(--color-ink); color: var(--color-paper); }
+.ds-forest { background: var(--color-forest); color: var(--color-paper); }
+
+/* Wide display face (Archivo variable width axis) */
+.f-wide { font-stretch: 125%; }
+.f-semi { font-stretch: 112%; }
+.f-cond { font-stretch: 80%; }
+
+/* Blueprint scaffold: 12-col hairlines */
+.bp-grid {
+  background-image: linear-gradient(to right, var(--color-rule) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+}
+:is(.t-ink, .t-night, .t-forest, .t-char, .t-jet, .t-em) .bp-grid {
+  background-image: linear-gradient(to right, var(--color-rule-light) 1px, transparent 1px);
+}
+
+
+/* Row with emerald wipe on hover */
+.wipe { position: relative; isolation: isolate; }
+.wipe::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-em);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.55s var(--ease-out-expo);
+}
+.wipe:hover::before, .wipe:focus-visible::before { transform: scaleX(1); }
+
+/* Registration mark "+" */
+.reg { position: absolute; width: 11px; height: 11px; pointer-events: none; }
+.reg::before, .reg::after { content: ""; position: absolute; background: currentColor; opacity: 0.5; }
+.reg::before { left: 5px; top: 0; width: 1px; height: 11px; }
+.reg::after { top: 5px; left: 0; height: 1px; width: 11px; }
+
+/* Outlined giant numerals */
+.num-outline { -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe::before { transition: none; }
 }

@@ -36,7 +36,7 @@ export const companyTeam: TeamMember[] = [
   {
     name: "Usman",
     role: "Founder of Nexverse (Developer & Designer) & CEO of DevCraft",
-    location: "Sheffield, United Kingdom",
+    location: "United Kingdom",
     bio: "Visionary design and engineering leader heading the UK delivery arm of DevCraft / Nexverse. Specializing in high-performance digital product architectures, brand-aligned interface design, and client commercial delivery.",
     avatar: "/assets/team/usman-devops-lead.png",
     specialization: "Next.js Platforms, Product & UI/UX Design, Enterprise Systems Architecture",
@@ -44,7 +44,7 @@ export const companyTeam: TeamMember[] = [
   {
     name: "Haider",
     role: "Co-Founder of DevCraft ",
-    location: "Lahore, Pakistan",
+    location: "Pakistan",
     bio: "Directing technical operations and full-stack delivery across the Pakistan engineering center. Ensuring precision execution, disciplined code standards, and seamless cross-timezone client coordination.",
     avatar: "/assets/team/haider.png",
     specialization: "Engineering Leadership, Technical Operations, Full-Stack Delivery Governance",
@@ -52,7 +52,7 @@ export const companyTeam: TeamMember[] = [
   {
     name: "Abdullah",
     role: "Full-Stack & Mobile Developer",
-    location: "Lahore, Pakistan",
+    location: "Pakistan",
     bio: "Full-stack developer building robust mobile applications, backend microservices, and reactive web applications across React, Flutter, Node.js, and Laravel.",
     avatar: "/assets/team/abdullah.png",
     specialization: "Mobile Apps (Flutter/React Native), Node.js Microservices, Custom Web Engineering",
@@ -82,19 +82,19 @@ export const companyData = {
     "To deliver uncompromising software craftsmanship through a coordinated follow-the-sun model: designing with intent, engineering for scale, and supporting every product around the clock.",
 
   story:
-    `DevCraft, part of Nexverse, has been building production software for ${yearsInOperation} years from Lahore, Pakistan, paired with design and development leadership in Sheffield, UK. We are not a disconnected freelance studio or an overseas outsource shop with no accountability; we are a unified, two-team development partner that ships and operates real, live software. Our own products—ProRota, NexEats, and NexRider—prove every day that we build software that works under real production pressure.`,
+    `DevCraft, part of Nexverse, has been building production software for ${yearsInOperation} years from Pakistan, paired with design and development leadership in the UK. We are not a disconnected freelance studio or an overseas outsource shop with no accountability; we are a unified, two-team development partner that ships and operates real, live software. Our own products—ProRota, NexEats, and NexRider—prove every day that we build software that works under real production pressure.`,
 
   twoTeamModel: {
     headline: "Two Teams. One Delivery Standard. 24/7 Coverage.",
     description:
-      "By coordinating our engineering center in Lahore, Pakistan with our product and design studio in Sheffield, UK, DevCraft operates without the typical overnight downtime. When design and scoping wind down in the UK, engineering and testing continue in Pakistan—enabling round-the-clock progress and instantaneous support response.",
+      "By coordinating our engineering centre in Pakistan with our product and design studio in the UK, DevCraft operates without the typical overnight downtime. When design and scoping wind down in the UK, engineering and testing continue in Pakistan—enabling round-the-clock progress and instantaneous support response.",
     ukOffice: {
-      location: "Sheffield, United Kingdom",
+      location: "United Kingdom",
       lead: "Usman (Founder of Nexverse, Developer & Designer)",
       focus: "Client Strategy, Product UI/UX Design & Architectural Governance",
     },
     pakistanOffice: {
-      location: "Lahore, Pakistan",
+      location: "Pakistan",
       lead: "Haider (Co-Founder) & Abdullah (Developer)",
       focus: "Full-Stack Development, Mobile Engineering & 24/7 Support Operations",
     },
@@ -169,16 +169,16 @@ export const companyData = {
 
   locations: [
     {
-      city: "Sheffield",
+      city: "United Kingdom",
       country: "United Kingdom",
-      address: "Sheffield, UK (Nexverse HQ)",
+      address: "United Kingdom (Nexverse HQ)",
       email: "contact@nexverse.co.uk",
       type: "Product Design, Architecture & Commercial Hub",
     },
     {
-      city: "Lahore",
+      city: "Pakistan",
       country: "Pakistan",
-      address: "Lahore, Pakistan (DevCraft Engineering Hub)",
+      address: "Pakistan (DevCraft Engineering Hub)",
       email: "contact@nexverse.co.uk",
       type: "Full-Stack Engineering & 24/7 Technical Operations",
     },
@@ -187,7 +187,7 @@ export const companyData = {
   contact: {
     primaryEmail: "contact@nexverse.co.uk",
     generalInquiry: "contact@nexverse.co.uk",
-    sheffieldHub: "Sheffield, United Kingdom",
-    lahoreHub: "Lahore, Pakistan",
+    sheffieldHub: "United Kingdom",
+    lahoreHub: "Pakistan",
   },
 };

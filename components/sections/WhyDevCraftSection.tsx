@@ -1,77 +1,86 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import { Globe2, Clock, Layers } from "lucide-react";
-import { FadeInWhenVisible } from "@/components/ui/BrandImage";
+import React, { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Heading, Index } from "@/components/ds";
 
 const advantages = [
   {
-    n: "2",
-    icon: Globe2,
-    title: "Global Synergy",
-    l: "Coordinated teams working seamlessly across Sheffield, UK and Lahore, Pakistan for continuous execution.",
+    value: 2,
+    suffix: "",
+    unit: "teams",
+    title: "Two teams, one standard",
+    copy: "Coordinated engineering teams across the UK and Pakistan, handing work across time zones for continuous execution.",
   },
   {
-    n: "24/7",
-    icon: Clock,
-    title: "Continuous Response",
-    l: "Real-time system monitoring, rapid issue response, and proactive maintenance built into every project.",
+    value: 24,
+    suffix: "/7",
+    unit: "coverage",
+    title: "Continuous response",
+    copy: "Real-time monitoring, rapid issue response and proactive maintenance built into every engagement.",
   },
   {
-    n: "3",
-    icon: Layers,
-    title: "In-House Products",
-    l: "Live platforms we actively own, build, and scale ourselves — ProRota, NexEats, and NexRider.",
+    value: 3,
+    suffix: "",
+    unit: "live products",
+    title: "Products we run ourselves",
+    copy: "ProRota, NexEats and NexRider — live platforms we own, build and scale. We know production because we live in it.",
   },
 ];
 
 export const WhyDevCraftSection: React.FC = () => {
-  return (
-    <section
-      className="relative py-28 md:py-36"
-      style={{ backgroundColor: "#ffffff", color: "#0f1117" }}
-    >
-      <div className="mx-auto max-w-7xl px-6">
-        <FadeInWhenVisible>
-          <span className="text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-            Our Key Advantages
-          </span>
-          <h2 className="mt-2 font-[var(--font-display)] text-4xl font-semibold md:text-5xl" style={{ color: "#0f1117" }}>
-            Why DevCraft.
-          </h2>
-        </FadeInWhenVisible>
+  const root = useRef<HTMLElement>(null);
 
-        <div className="mt-24 grid gap-x-12 gap-y-16 md:grid-cols-3">
-          {advantages.map((f, i) => {
-            const SymbolIcon = f.icon;
-            return (
-              <motion.div
-                key={f.n}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.12, duration: 0.55 }}
-                className="group relative border-l pl-8 transition-colors hover:border-[var(--accent)]"
-                style={{ borderColor: "rgba(0,0,0,0.12)" }}
-              >
-                <div className="flex items-center gap-4">
-                  <span className="font-[var(--font-display)] text-6xl font-bold text-[var(--accent)] md:text-7xl">
-                    {f.n}
-                  </span>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-black/10 bg-[#f0faf6] text-[var(--accent)] transition-colors group-hover:border-[var(--accent)]">
-                    <SymbolIcon className="h-6 w-6" />
-                  </div>
-                </div>
-                <h3 className="mt-6 font-[var(--font-display)] text-xl font-semibold" style={{ color: "#0f1117" }}>
-                  {f.title}
-                </h3>
-                <p className="mt-3 max-w-xs text-sm leading-relaxed" style={{ color: "#4b5563" }}>
-                  {f.l}
-                </p>
-              </motion.div>
-            );
-          })}
+  useLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>("[data-stat-row]").forEach((row) => {
+          const num = row.querySelector<HTMLElement>("[data-count]")!;
+          const to = Number(num.dataset.count);
+          const obj = { v: 0 };
+          gsap
+            .timeline({ scrollTrigger: { trigger: row, start: "top 80%", once: true } })
+            .from(row.querySelector("[data-stat-line]"), { scaleX: 0, transformOrigin: "left", duration: 1.3, ease: "expo.out" }, 0)
+            .from(row.querySelectorAll("[data-stat-fade]"), { autoAlpha: 0, y: 40, duration: 1, ease: "power3.out", stagger: 0.1 }, 0.1)
+            .to(obj, { v: to, duration: 1.4, ease: "power2.out", onUpdate: () => (num.textContent = String(Math.round(obj.v)).padStart(2, "0")) }, 0.1);
+        });
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={root} data-voxel="teams" data-voxel-side="1" data-voxel-scale="0.62" data-tone="mint" className="t-mint relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <div className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+        <div className="lg:w-[56%]">
+          <Index n="05">Why DevCraft</Index>
+          <Heading className="mt-6">
+            Built by people who run software in production.
+          </Heading>
+        </div>
+
+        <div className="mt-16 lg:mt-24 lg:w-[56%]">
+          {advantages.map((a) => (
+            <div key={a.title} data-stat-row className="relative grid gap-4 py-10 sm:grid-cols-[1.1fr_1fr] sm:items-end sm:gap-10 lg:py-12">
+              <span data-stat-line className="absolute inset-x-0 top-0 h-px bg-rule-strong" aria-hidden />
+              <p data-stat-fade className="f-wide font-display font-bold leading-[0.8] tracking-[-0.05em] text-jet">
+                <span className="text-[5.5rem] sm:text-[7rem] lg:text-[8.5rem]">
+                  <span data-count={a.value}>{String(a.value).padStart(2, "0")}</span>
+                  {a.suffix}
+                </span>
+                <span className="ml-3 align-top font-mono text-xs font-medium uppercase tracking-[0.18em] text-pine">{a.unit}</span>
+              </p>
+              <div data-stat-fade className="pb-2">
+                <h3 className="f-semi font-display text-xl font-semibold tracking-tight text-jet">{a.title}</h3>
+                <p className="mt-2 max-w-sm text-sm leading-relaxed text-char-soft">{a.copy}</p>
+              </div>
+            </div>
+          ))}
+          <div className="h-px bg-rule-strong" aria-hidden />
         </div>
       </div>
     </section>

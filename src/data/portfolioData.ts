@@ -60,9 +60,9 @@ export const portfolioData: CaseStudyDetail[] = [
     serviceSlug: "custom-software-development",
     industrySlug: "procurement-compliance",
     category: "Workflow Automation",
-    heroImage: "/assets/prorota1.png",
+    heroImage: "/images/products/prorota.webp",
     mockupImage: "/assets/prorota2.png",
-    winBanner: "/assets/prorota1.png",
+    winBanner: "/images/products/prorota.webp",
     caseFeatureImage: "/assets/prorota2.png",
     summary:
       "All-in-one platform suite for regulated service businesses: intelligent staff scheduling, biometric GPS attendance, BS 7858 background vetting, SIA licence monitoring, and AI workforce assistant.",
@@ -98,9 +98,9 @@ export const portfolioData: CaseStudyDetail[] = [
     serviceSlug: "ecommerce-development",
     industrySlug: "logistics-delivery",
     category: "E-Commerce & Retail",
-    heroImage: "/assets/nexeat.png",
-    mockupImage: "/assets/nexeat.png",
-    winBanner: "/assets/nexeat.png",
+    heroImage: "/images/products/nexeats.webp",
+    mockupImage: "/images/products/nexeats.webp",
+    winBanner: "/images/products/nexeats.webp",
     caseFeatureImage: "/assets/nexrider.webp",
     summary:
       "Consumer food delivery marketplace connecting diners with local restaurants, featuring live GPS driver dispatch, bilingual ordering (French/Arabic), and companion NexRider fleet ops app.",
@@ -136,10 +136,10 @@ export const portfolioData: CaseStudyDetail[] = [
     serviceSlug: "web-development",
     industrySlug: "logistics-delivery",
     category: "Logistics & Trade",
-    heroImage: "/assets/kamrajenterprises.jpg",
-    mockupImage: "/assets/kamrajenterprises.jpg",
-    winBanner: "/assets/kamrajenterprises.jpg",
-    caseFeatureImage: "/assets/kamrajenterprises.jpg",
+    heroImage: "/images/products/kamraj-enterprises.webp",
+    mockupImage: "/images/products/kamraj-enterprises.webp",
+    winBanner: "/images/products/kamraj-enterprises.webp",
+    caseFeatureImage: "/images/products/kamraj-enterprises.webp",
     summary:
       "Connecting trusted global scrap metal suppliers across North America, Europe, Africa, and South America with premier steel mills and foundries throughout South Asia backed by 40+ years of domain expertise.",
     challenge:
@@ -174,10 +174,10 @@ export const portfolioData: CaseStudyDetail[] = [
     serviceSlug: "web-development",
     industrySlug: "logistics-delivery",
     category: "Logistics & Trade",
-    heroImage: "/assets/primecommodities.jpg",
-    mockupImage: "/assets/primecommodities.jpg",
-    winBanner: "/assets/primecommodities.jpg",
-    caseFeatureImage: "/assets/primecommodities.jpg",
+    heroImage: "/images/products/prime-commodities.webp",
+    mockupImage: "/images/products/prime-commodities.webp",
+    winBanner: "/images/products/prime-commodities.webp",
+    caseFeatureImage: "/images/products/prime-commodities.webp",
     summary:
       "UAE-based globally active scrap metal trading company operating from Ajman Free Zone, supplying steel mills, foundries, and industrial consumers across international trade routes.",
     challenge:
@@ -212,10 +212,10 @@ export const portfolioData: CaseStudyDetail[] = [
     serviceSlug: "custom-software-development",
     industrySlug: "procurement-compliance",
     category: "Industrial & Supply Chain",
-    heroImage: "/assets/duralean.jpg",
-    mockupImage: "/assets/duralean.jpg",
-    winBanner: "/assets/duralean.jpg",
-    caseFeatureImage: "/assets/duralean.jpg",
+    heroImage: "/images/products/duralean-uk.webp",
+    mockupImage: "/images/products/duralean-uk.webp",
+    winBanner: "/images/products/duralean-uk.webp",
+    caseFeatureImage: "/images/products/duralean-uk.webp",
     summary:
       "Comprehensive global procurement, technical supply, and professional outsourcing platform for construction, industrial manufacturing, and oil & gas energy sectors across the UK and international markets.",
     challenge:
@@ -250,10 +250,10 @@ export const portfolioData: CaseStudyDetail[] = [
     serviceSlug: "web-development",
     industrySlug: "procurement-compliance",
     category: "Industrial & Supply Chain",
-    heroImage: "/assets/taltex.jpg",
-    mockupImage: "/assets/taltex.jpg",
-    winBanner: "/assets/taltex.jpg",
-    caseFeatureImage: "/assets/taltex.jpg",
+    heroImage: "/images/products/taltex-geosynthetics.webp",
+    mockupImage: "/images/products/taltex-geosynthetics.webp",
+    winBanner: "/images/products/taltex-geosynthetics.webp",
+    caseFeatureImage: "/images/products/taltex-geosynthetics.webp",
     summary:
       "Algerian manufacturer of needle-punched non-woven geotextiles (100 to 1200 g/m²) for roads, civil works, containment, and hydraulic infrastructure, delivered in English, French, and Arabic.",
     challenge:
@@ -288,12 +288,12 @@ export const portfolioData: CaseStudyDetail[] = [
     serviceSlug: "web-development",
     industrySlug: "procurement-compliance",
     category: "Workflow Automation",
-    heroImage: "/assets/corestone.png",
-    mockupImage: "/assets/corestone.png",
-    winBanner: "/assets/corestone.png",
-    caseFeatureImage: "/assets/corestone.png",
+    heroImage: "/images/products/corestone-facilities.webp",
+    mockupImage: "/images/products/corestone-facilities.webp",
+    winBanner: "/images/products/corestone-facilities.webp",
+    caseFeatureImage: "/images/products/corestone-facilities.webp",
     summary:
-      "Commercial facilities management platform engineered for estates across Northern England (Sheffield, Leeds, Manchester), managing planned maintenance, M&E compliance, manned security, and 24/7 emergency dispatch.",
+      "Commercial facilities management platform engineered for estates across Yorkshire and the North West, managing planned maintenance, M&E compliance, manned security, and 24/7 emergency dispatch.",
     challenge:
       "Commercial property managers and tenants required total transparency into statutory compliance schedules, service-charge budgets, and round-the-clock emergency response with zero friction.",
     solution:
@@ -326,10 +326,10 @@ export const portfolioData: CaseStudyDetail[] = [
     serviceSlug: "ui-ux-design",
     industrySlug: "ecommerce-retail",
     category: "Creative Studio & Publishing",
-    heroImage: "/assets/jay-samuel-studio.jpg",
-    mockupImage: "/assets/jay-samuel-studio.jpg",
-    winBanner: "/assets/jay-samuel-studio.jpg",
-    caseFeatureImage: "/assets/jay-samuel-studio.jpg",
+    heroImage: "/images/products/jay-samuel-studio.webp",
+    mockupImage: "/images/products/jay-samuel-studio.webp",
+    winBanner: "/images/products/jay-samuel-studio.webp",
+    caseFeatureImage: "/images/products/jay-samuel-studio.webp",
     summary:
       "Editorial wedding, fashion, and portrait photography studio platform engineered with fluid image lazy-loading, artistic typography, and client engagement galleries.",
     challenge:
@@ -402,10 +402,10 @@ export const portfolioData: CaseStudyDetail[] = [
     serviceSlug: "custom-software-development",
     industrySlug: "procurement-compliance",
     category: "Enterprise Platform",
-    heroImage: "/assets/odlings.png",
-    mockupImage: "/assets/odlings.png",
-    winBanner: "/assets/odlings.png",
-    caseFeatureImage: "/assets/odlings.png",
+    heroImage: "/images/products/odlings.webp",
+    mockupImage: "/images/products/odlings.webp",
+    winBanner: "/images/products/odlings.webp",
+    caseFeatureImage: "/images/products/odlings.webp",
     summary:
       "Comprehensive B2B trade portal, digital product catalogue, and order tracking platform engineered for UK memorial wholesaler Odlings.",
     challenge:
@@ -440,10 +440,10 @@ export const portfolioData: CaseStudyDetail[] = [
     serviceSlug: "custom-software-development",
     industrySlug: "procurement-compliance",
     category: "Workflow Automation",
-    heroImage: "/assets/gta1.png",
-    mockupImage: "/assets/gta1.png",
-    winBanner: "/assets/gta1.png",
-    caseFeatureImage: "/assets/gta1.png",
+    heroImage: "/images/products/glasgow-training-academy.webp",
+    mockupImage: "/images/products/glasgow-training-academy.webp",
+    winBanner: "/images/products/glasgow-training-academy.webp",
+    caseFeatureImage: "/images/products/glasgow-training-academy.webp",
     summary:
       "Centralised course content management, student compliance tracking, and accreditation management portal for Glasgow Training Academy.",
     challenge:

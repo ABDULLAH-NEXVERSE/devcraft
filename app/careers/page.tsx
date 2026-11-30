@@ -1,8 +1,9 @@
 import React from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { careersData } from "@/data/careersData";
-import { Users, Briefcase, CheckCircle2, ArrowRight, Laptop, HeartHandshake, ShieldCheck, Sparkles } from "lucide-react";
+import { Laptop, HeartHandshake, ShieldCheck, Sparkles, Check } from "lucide-react";
+import { Btn, Heading, Index, Lead, RegMarks, Scramble, Tag } from "@/components/ds";
+import { GsapReveal } from "@/components/motion/GsapReveal";
+import { StudioParallax } from "./StudioParallax";
 
 export const metadata = {
   title: "Careers & Culture | DevCraft Global Engineering",
@@ -33,197 +34,208 @@ const perks = [
   },
 ];
 
+const principles = [
+  {
+    n: "01",
+    k: "Autonomy",
+    title: "Direct Architectural Ownership",
+    copy: "Engineers own systems from initial architectural RFC to production edge deployment. No layers of non-technical management.",
+  },
+  {
+    n: "02",
+    k: "Highest Bar",
+    title: "Zero Technical Debt Policy",
+    copy: "We prioritize strict typing, automated test coverage (>90%), and clean documentation over quick-and-dirty hackery.",
+  },
+  {
+    n: "03",
+    k: "Cutting Edge",
+    title: "Modern Tooling Exclusively",
+    copy: "We work with Next.js 15, React 19, LangGraph, Claude 3.5, and distributed edge cloud systems daily.",
+  },
+];
+
 export default function CareersPage() {
   return (
-    <div className="relative min-h-screen pt-32 pb-24 px-4 sm:px-6 max-w-7xl mx-auto">
-      {/* Glow */}
-      <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[#18CB96]/10 blur-[150px] rounded-full pointer-events-none -z-10" />
-
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto mb-16">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#18CB96]/10 border border-[#18CB96]/25 text-[#18CB96] text-xs font-mono mb-4">
-          <Users className="w-3.5 h-3.5" />
-          <span>Engineering Culture</span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6">
-          Build for Impact. <span className="text-gradient-emerald">Master the Craft.</span>
-        </h1>
-        <p className="text-base sm:text-lg text-[#A4A2B2] leading-relaxed">
-          We operate as an agile, highly-skilled engineering studio where craftsmanship is celebrated, bureaucracy is dismantled, and every engineer shapes mission-critical architectures.
-        </p>
-      </div>
-
-      {/* Culture Dual Visual Banner */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-20">
-        <div className="lg:col-span-7 relative h-72 sm:h-96 rounded-3xl overflow-hidden glass-panel border border-white/10 bg-[#0B0B10]">
-          <Image
-            src="/assets/hero/engineering-culture-team.webp"
-            alt="DevCraft Collaborative Engineering Sprint"
-            fill
-            sizes="(max-width: 1024px) 100vw, 60vw"
-            className="object-cover"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B10] via-transparent to-transparent opacity-70" />
-          <div className="absolute bottom-6 left-6 right-6">
-            <span className="text-[10px] font-mono text-[#18CB96] uppercase tracking-wider">
-              Studio Culture
+    <div className="relative">
+      {/* 01 · Hero (ink) */}
+      <section data-tone="ink" className="t-ink glow-depth relative overflow-hidden pt-24 lg:pt-28">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+          <div className="flex items-center justify-between gap-4 border-b border-rule-light py-4 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-soft">
+            <Scramble text="Careers / Engineering culture" />
+            <span className="hidden items-center gap-2 sm:flex">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-em opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-em" />
+              </span>
+              <Scramble text={`${careersData.length} open roles`} />
             </span>
-            <h3 className="text-xl font-bold text-white mt-1">High-Caliber Engineering Pairings</h3>
           </div>
-        </div>
 
-        <div className="lg:col-span-5 relative h-72 sm:h-96 rounded-3xl overflow-hidden glass-panel border border-white/10 bg-[#0B0B10]">
-          <Image
-            src="/assets/hero/systems-lab-office.jpg"
-            alt="DevCraft Systems Laboratory Office"
-            fill
-            sizes="(max-width: 1024px) 100vw, 40vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B10] via-transparent to-transparent opacity-70" />
-          <div className="absolute bottom-6 left-6 right-6">
-            <span className="text-[10px] font-mono text-[#80E2C5] uppercase tracking-wider">
-              Systems Lab
-            </span>
-            <h3 className="text-xl font-bold text-white mt-1">Dedicated Testing &amp; Research Hubs</h3>
-          </div>
-        </div>
-      </div>
-
-      {/* Engineering Principles */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-24">
-        <div className="p-8 rounded-3xl glass-panel border border-white/10 space-y-3">
-          <div className="text-xs font-mono text-[#18CB96]">01 // AUTONOMY</div>
-          <h3 className="text-xl font-bold text-white">Direct Architectural Ownership</h3>
-          <p className="text-xs sm:text-sm text-[#A4A2B2] leading-relaxed">
-            Engineers own systems from initial architectural RFC to production edge deployment. No layers of non-technical management.
-          </p>
-        </div>
-
-        <div className="p-8 rounded-3xl glass-panel border border-white/10 space-y-3">
-          <div className="text-xs font-mono text-[#18CB96]">02 // HIGHEST BAR</div>
-          <h3 className="text-xl font-bold text-white">Zero Technical Debt Policy</h3>
-          <p className="text-xs sm:text-sm text-[#A4A2B2] leading-relaxed">
-            We prioritize strict typing, automated test coverage (&gt;90%), and clean documentation over quick-and-dirty hackery.
-          </p>
-        </div>
-
-        <div className="p-8 rounded-3xl glass-panel border border-white/10 space-y-3">
-          <div className="text-xs font-mono text-[#18CB96]">03 // CUTTING EDGE</div>
-          <h3 className="text-xl font-bold text-white">Modern Tooling Exclusively</h3>
-          <p className="text-xs sm:text-sm text-[#A4A2B2] leading-relaxed">
-            We work with Next.js 15, React 19, LangGraph, Claude 3.5, and distributed edge cloud systems daily.
-          </p>
-        </div>
-      </div>
-
-      {/* Perks Grid */}
-      <div className="mb-24">
-        <div className="text-center mb-12">
-          <span className="text-xs font-mono uppercase text-[#18CB96] tracking-wider font-semibold">
-            Squad Benefits
-          </span>
-          <h2 className="text-3xl font-extrabold text-white mt-1">Engineered for Focus</h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {perks.map((p) => {
-            const Icon = p.icon;
-            return (
-              <div
-                key={p.title}
-                className="p-6 rounded-3xl glass-panel border border-white/10 hover:border-[#18CB96]/30 transition-all space-y-3"
-              >
-                <div className="w-10 h-10 rounded-2xl bg-[#18CB96]/15 border border-[#18CB96]/30 flex items-center justify-center text-[#18CB96]">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h4 className="text-base font-bold text-white">{p.title}</h4>
-                <p className="text-xs text-[#A4A2B2] leading-relaxed">{p.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Open Positions */}
-      <div className="mb-24">
-        <div className="text-center mb-12">
-          <span className="text-xs font-mono uppercase text-[#18CB96] tracking-wider font-semibold">
-            Active Openings
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
-            Current Opportunities
-          </h2>
-        </div>
-
-        <div className="space-y-6">
-          {careersData.map((job) => (
-            <div
-              key={job.id}
-              className="p-8 rounded-3xl glass-panel border border-white/10 hover:border-[#18CB96]/40 transition-all space-y-6"
-            >
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#18CB96]/15 text-[#18CB96]">
-                      {job.department}
-                    </span>
-                    <span className="text-[10px] font-mono text-[#A4A2B2]">
-                      {job.type} &bull; {job.location}
-                    </span>
-                  </div>
-                  <h3 className="text-2xl font-bold text-white">{job.title}</h3>
-                </div>
-
-                <Link
-                  href="/contact"
-                  className="px-6 py-2.5 rounded-full text-xs font-semibold bg-[#18CB96] text-[#0B0B10] hover:bg-[#14AF81] transition-all flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(24,203,150,0.3)] self-start md:self-auto"
-                >
-                  <span>Apply for Position</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-
-              <p className="text-xs sm:text-sm text-[#A4A2B2] leading-relaxed">
-                {job.summary}
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-white/5">
-                <div>
-                  <h4 className="text-xs font-mono uppercase text-white font-semibold mb-2">
-                    Key Responsibilities:
-                  </h4>
-                  <ul className="space-y-1.5 text-xs text-[#A4A2B2]">
-                    {job.responsibilities.map((r) => (
-                      <li key={r} className="flex items-start gap-2">
-                        <span className="text-[#18CB96]">&bull;</span>
-                        <span>{r}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <h4 className="text-xs font-mono uppercase text-white font-semibold mb-2">
-                    Primary Technologies:
-                  </h4>
-                  <div className="flex flex-wrap gap-1.5">
-                    {job.technologies.map((t) => (
-                      <span
-                        key={t}
-                        className="text-[10px] font-mono px-2.5 py-1 rounded bg-[#0B0B10] text-[#80E2C5] border border-white/5"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+          <div className="grid grid-cols-1 gap-10 pb-16 pt-12 lg:grid-cols-12 lg:pb-24 lg:pt-20">
+            <div className="lg:col-span-9" data-reveal="heading">
+              <Heading as="h1" size="hero" tone="ink">
+                <span className="block">Build for Impact.</span>
+                <span className="block text-paper-soft">Master the Craft.</span>
+              </Heading>
+            </div>
+            <div className="lg:col-span-6" data-reveal>
+              <Lead tone="ink" className="max-w-xl">
+                We operate as an agile, highly-skilled engineering studio where craftsmanship is celebrated, bureaucracy is
+                dismantled, and every engineer shapes mission-critical architectures.
+              </Lead>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Btn href="#openings" kind="jet" tone="ink">
+                  View open roles
+                </Btn>
               </div>
             </div>
-          ))}
+          </div>
+        </GsapReveal>
+        <div className="relative mx-auto max-w-[1400px]">
+          <RegMarks className="text-paper-faint" />
         </div>
-      </div>
+      </section>
+
+      {/* 02 · Studio (paper) — scrubbed parallax photo pair */}
+      <section data-tone="paper" className="t-paper relative overflow-hidden">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <div className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+          <GsapReveal className="mb-14 lg:mb-20">
+            <div data-reveal="heading" className="lg:w-2/3">
+              <Index n="01">The studio</Index>
+              <Heading className="mt-6">Where the work actually happens.</Heading>
+            </div>
+          </GsapReveal>
+          <StudioParallax />
+        </div>
+      </section>
+
+      {/* 03 · Principles (night) */}
+      <section data-tone="night" className="t-night glow-depth relative overflow-hidden">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+          <div data-reveal="heading" className="lg:w-2/3">
+            <Index n="02" tone="night">
+              Engineering principles
+            </Index>
+            <Heading tone="night" className="mt-6">
+              Three rules every engineer here works by.
+            </Heading>
+          </div>
+          <div className="mt-16 grid grid-cols-1 border-t border-rule-light md:grid-cols-3 lg:mt-24">
+            {principles.map((p, i) => (
+              <article
+                key={p.n}
+                data-reveal
+                className={`py-10 md:py-12 ${i ? "border-t border-rule-light md:border-l md:border-t-0 md:pl-8" : ""} ${i < 2 ? "md:pr-8" : ""}`}
+              >
+                <p className="num-outline f-wide font-display text-[5rem] font-bold leading-none tracking-[-0.05em] text-paper/40 sm:text-[6.5rem]">
+                  {p.n}
+                </p>
+                <span className="mt-8 block h-[2px] w-16 bg-em" aria-hidden />
+                <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.22em] text-em">{p.k}</p>
+                <h3 className="f-semi mt-3 font-display text-2xl font-semibold tracking-tight text-paper">{p.title}</h3>
+                <p className="mt-4 leading-relaxed text-paper-soft">{p.copy}</p>
+              </article>
+            ))}
+          </div>
+        </GsapReveal>
+      </section>
+
+      {/* 04 · Perks (mint) */}
+      <section data-tone="mint" className="t-mint relative">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div data-reveal="heading" className="lg:col-span-7">
+              <Index n="03" tone="mint">
+                Squad benefits
+              </Index>
+              <Heading tone="mint" className="mt-6">
+                Engineered for Focus
+              </Heading>
+            </div>
+          </div>
+          <div className="mt-16 grid grid-cols-1 border-t border-rule-strong sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
+            {perks.map((p, i) => {
+              const Icon = p.icon;
+              return (
+                <article
+                  key={p.title}
+                  data-reveal
+                  className={`group border-b border-rule-strong py-10 sm:pr-6 lg:border-b-0 ${i % 2 ? "sm:border-l sm:pl-6" : ""} ${
+                    i === 2 ? "lg:border-l lg:pl-6" : ""
+                  }`}
+                >
+                  <span className="flex h-10 w-10 items-center justify-center border border-rule-strong text-ink transition-colors duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-em">
+                    <Icon className="h-5 w-5" aria-hidden />
+                  </span>
+                  <h3 className="f-semi mt-8 font-display text-xl font-semibold tracking-tight text-ink">{p.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-char">{p.desc}</p>
+                </article>
+              );
+            })}
+          </div>
+        </GsapReveal>
+      </section>
+
+      {/* 05 · Open positions (paper) */}
+      <section id="openings" data-tone="paper" className="t-paper relative scroll-mt-20">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+          <div data-reveal="heading" className="lg:w-2/3">
+            <Index n="04">Active openings</Index>
+            <Heading className="mt-6">Current Opportunities</Heading>
+          </div>
+
+          <ol className="mt-16 border-t border-rule-strong lg:mt-24">
+            {careersData.map((job, i) => (
+              <li key={job.id} data-reveal className="grid grid-cols-1 gap-8 border-b border-rule-strong py-12 lg:grid-cols-12 lg:py-16">
+                <div className="lg:col-span-5">
+                  <p className="font-mono text-[11px] text-char-faint">{String(i + 1).padStart(2, "0")}</p>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <Tag>{job.department}</Tag>
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-char-soft">
+                      {job.type} · {job.location}
+                    </span>
+                  </div>
+                  <h3 className="f-semi mt-5 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{job.title}</h3>
+                  <Btn href="/contact" kind="jet" className="mt-8">
+                    Apply for Position
+                  </Btn>
+                </div>
+
+                <div className="lg:col-span-7">
+                  <p className="leading-relaxed text-char">{job.summary}</p>
+                  <div className="mt-8 grid gap-8 border-t border-rule pt-6 md:grid-cols-2">
+                    <div>
+                      <h4 className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-char-faint">Key Responsibilities</h4>
+                      <ul className="space-y-2 text-sm text-char">
+                        {job.responsibilities.map((r) => (
+                          <li key={r} className="flex items-start gap-2">
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine" aria-hidden />
+                            <span>{r}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-char-faint">Primary Technologies</h4>
+                      <div className="flex flex-wrap gap-1.5">
+                        {job.technologies.map((t) => (
+                          <Tag key={t}>{t}</Tag>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </GsapReveal>
+      </section>
     </div>
   );
 }

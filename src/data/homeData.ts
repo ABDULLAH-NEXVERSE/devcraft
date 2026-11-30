@@ -87,7 +87,7 @@ export const homeData = {
       {
         value: "2 Teams",
         label: "UK & Pakistan",
-        description: "Sheffield and Lahore hubs delivering follow-the-sun progress",
+        description: "UK and Pakistan hubs delivering follow-the-sun progress",
       },
       {
         value: "3 Live Products",
@@ -166,7 +166,7 @@ export const homeData = {
       {
         title: "Two-Team 24/7 Delivery",
         badge: "Follow-The-Sun",
-        description: "With teams in Sheffield, UK and Lahore, Pakistan, work progresses seamlessly without the typical overnight freeze. Design in the UK transitions directly into development in Pakistan.",
+        description: "With teams in the UK and Pakistan, work progresses seamlessly without the typical overnight freeze. Design in the UK transitions directly into development in Pakistan.",
         icon: "Clock",
       },
       {
@@ -276,7 +276,7 @@ export const homeData = {
       category: "Flagship Product",
       title: "ProRota Workforce Management",
       description: "Intelligent staff scheduling, BS 7858 vetting compliance, and AI workforce assistant.",
-      image: "/assets/prorota1.png",
+      image: "/images/products/prorota.webp",
       href: "/products#prorota",
       colSpan: 1,
     },
@@ -285,7 +285,7 @@ export const homeData = {
       category: "Flagship Marketplace",
       title: "NexEats Food Delivery",
       description: "Multi-vendor food delivery marketplace and companion NexRider app with live order tracking.",
-      image: "/assets/nexeat.png",
+      image: "/images/products/nexeats.webp",
       href: "/products#nexeats",
       colSpan: 1,
     },

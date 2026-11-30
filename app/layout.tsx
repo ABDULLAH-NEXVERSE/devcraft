@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Inter, Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { LenisProvider } from "@/components/providers/LenisProvider";
 import { Megamenu } from "@/components/navigation/Megamenu";
@@ -11,10 +11,11 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+// Display: Archivo variable — width axis gives the wide engineered headlines.
+const archivo = Archivo({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  axes: ["wdth"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -81,7 +82,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} scroll-smooth`}
+      className={`${inter.variable} ${archivo.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script
@@ -89,7 +90,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-[#0b091d] text-[#F6F6F8] selection:bg-[#14af81] selection:text-[#0b091d] antialiased">
+      <body className="min-h-screen flex flex-col bg-paper text-char font-sans antialiased">
         <ScrollProgressBar />
         <LenisProvider>
           <Megamenu />

@@ -1,11 +1,28 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
-import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  AnimatePresence,
+  MotionConfig,
+  inView,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { getShot } from "@/lib/productShots";
 import { ArrowUpRight, Check } from "lucide-react";
-import { ContactBand, DcPage, Reveal, Slab, mailto, onImgError } from "@/components/dc/Kit";
+import { mailto, onImgError } from "@/components/dc/Kit";
+import { Btn, Heading, Index, Lead, RegMarks, Scramble } from "@/components/ds";
+import { GsapReveal } from "@/components/motion/GsapReveal";
+import { useLenis } from "@/components/providers/LenisProvider";
 
 /* ------------------------------------------------------------------ */
 /*  Content                                                            */
@@ -17,10 +34,17 @@ type Product = {
   copy: string;
   tags: string[];
   img: string;
-  color: string; // each product owns a hue
+  /** palette accent — products differ by a subtle accent, not a hue each */
+  color: string;
+  /** soft depth tint behind the pinned stage (palette, low alpha) */
   glow: string;
   kind: "browser" | "phone";
+  url?: string;
 };
+
+const EM = "#18CB96";
+const MINT = "#8FB8AE";
+const TEAL = "#4D7B73";
 
 const PRODUCTS: Product[] = [
   {
@@ -29,10 +53,11 @@ const PRODUCTS: Product[] = [
     tag: "Workforce Management, HR Vetting & CRM",
     copy: "An all-in-one platform for service businesses — intelligent scheduling, GPS attendance, SIA/BS7858 compliance tracking, payroll integration and an AI workforce assistant.",
     tags: ["Scheduling", "Compliance", "AI Assistant", "Mobile Apps"],
-    img: "/assets/prorota1.png",
-    color: "#18cb96",
+    img: "/images/products/prorota.webp",
+    color: EM,
     glow: "rgba(24,203,150,1)",
     kind: "browser",
+    url: "prorota.app",
   },
   {
     id: "nexeats",
@@ -40,9 +65,9 @@ const PRODUCTS: Product[] = [
     tag: "Food Delivery Marketplace",
     copy: "A consumer food-delivery app connecting diners with local restaurants — live order tracking and restaurant onboarding, built bilingual for the Algerian market.",
     tags: ["Marketplace", "Live Tracking", "Restaurant Dashboard"],
-    img: "/assets/nexeat.png",
-    color: "#F5A524",
-    glow: "rgba(245,165,36,1)",
+    img: "/images/products/nexeats-mobile.webp",
+    color: MINT,
+    glow: "rgba(143,184,174,1)",
     kind: "phone",
   },
   {
@@ -52,8 +77,8 @@ const PRODUCTS: Product[] = [
     copy: "The companion rider app for NexEats — active delivery management, real-time earnings and vehicle details, built for on-the-go use.",
     tags: ["Rider Ops", "Earnings Tracking", "iOS"],
     img: "/assets/nexrider.webp",
-    color: "#5B8DEF",
-    glow: "rgba(91,141,239,1)",
+    color: TEAL,
+    glow: "rgba(77,123,115,1)",
     kind: "phone",
   },
   {
@@ -62,9 +87,9 @@ const PRODUCTS: Product[] = [
     tag: "Wholesale Ordering & Trade Operations",
     copy: "A B2B trade portal, digital catalogue, and order tracking platform engineered for UK memorial wholesaler Odlings — streamlining custom orders and invoice reconciliation.",
     tags: ["Trade Portal", "Wholesale Ops", "Live Tracking", "Invoicing"],
-    img: "/assets/odlings.png",
-    color: "#2DD4BF",
-    glow: "rgba(45,212,191,1)",
+    img: "/images/products/odlings.webp",
+    color: EM,
+    glow: "rgba(39,82,75,1)",
     kind: "browser",
   },
   {
@@ -73,13 +98,14 @@ const PRODUCTS: Product[] = [
     tag: "Course Management & Compliance Training",
     copy: "Centralised educational content management, student compliance tracking, and accreditation management portal for Glasgow Training Academy.",
     tags: ["Academy CMS", "Accreditations", "Student Tracking", "Course Management"],
-    img: "/assets/gta1.png",
-    color: "#818CF8",
-    glow: "rgba(129,140,248,1)",
+    img: "/images/products/glasgow-training-academy.webp",
+    color: MINT,
+    glow: "rgba(143,184,174,1)",
     kind: "browser",
   },
 ];
 const N = PRODUCTS.length;
+const pad = (n: number) => String(n).padStart(2, "0");
 
 /* Order-flow swimlane (illustrative — confirm the flow with the product team) */
 const LANES = [
@@ -107,19 +133,65 @@ const FEATURES = [
 ] as const;
 
 /* ------------------------------------------------------------------ */
-/*  Device frames                                                      */
+/*  Buttons (same look as ds/Btn, but also renders <button> / mailto)  */
 /* ------------------------------------------------------------------ */
-function BrowserFrame({ src, alt }: { src: string; alt: string }) {
+function ActBtn({
+  children,
+  onClick,
+  href,
+  kind = "jet",
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  href?: string;
+  kind?: "jet" | "line";
+}) {
+  const box =
+    kind === "jet"
+      ? "bg-em text-ink hover:bg-paper"
+      : "border border-rule-light text-paper hover:border-em hover:text-em";
+  const cell = kind === "jet" ? "border-ink/15" : "border-current/20";
+  const cls = `group inline-flex items-stretch text-sm font-semibold transition-colors duration-300 ${box}`;
+  const inner = (
+    <>
+      <span className="px-5 py-3.5">{children}</span>
+      <span className={`flex items-center border-l px-3.5 ${cell}`}>
+        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+      </span>
+    </>
+  );
+  return href ? (
+    <a href={href} className={cls}>
+      {inner}
+    </a>
+  ) : (
+    <button type="button" onClick={onClick} className={`${cls} cursor-pointer`}>
+      {inner}
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Device frames (match components/ui/ShotFrame)                      */
+/* ------------------------------------------------------------------ */
+function BrowserFrame({ src, alt, url }: { src: string; alt: string; url?: string }) {
   return (
     <div className="pr-browser">
       <div className="pr-browser-bar">
         <i />
         <i />
-        <i />
-        <span />
+        <i className="em" />
+        <span>
+          {url && (
+            <>
+              <b>https://</b>
+              {url}
+            </>
+          )}
+        </span>
       </div>
       <div className="pr-browser-screen">
-        <img src={src} alt={alt} onError={onImgError} />
+        <Image src={src} alt={alt} fill quality={95} sizes="(max-width: 900px) 92vw, 55vw" onError={onImgError} />
       </div>
     </div>
   );
@@ -127,10 +199,10 @@ function BrowserFrame({ src, alt }: { src: string; alt: string }) {
 
 function PhoneFrame({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className="pr-phone">
+    <div className="pr-phone" style={{ ["--ar" as string]: `${getShot(src).width}/${getShot(src).height}` }}>
       <span className="pr-phone-notch" />
       <div className="pr-phone-screen">
-        <img src={src} alt={alt} onError={onImgError} />
+        <Image src={src} alt={alt} fill quality={95} sizes="(max-width: 900px) 60vw, 300px" onError={onImgError} />
       </div>
     </div>
   );
@@ -170,7 +242,7 @@ function HeroStage() {
       <motion.div className="pr-stage" style={{ rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d" }}>
         <motion.div className="pr-l pr-l-back" style={{ x: bx, y: by, z: 0 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.3 }}>
           <div className="pr-float">
-            <BrowserFrame src={PRODUCTS[0].img} alt="ProRota" />
+            <BrowserFrame src={PRODUCTS[0].img} alt="ProRota" url={PRODUCTS[0].url} />
           </div>
         </motion.div>
         <motion.div className="pr-l pr-l-a" style={{ x: ax, y: ay, z: 70 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.5 }}>
@@ -201,15 +273,15 @@ function Chapter({ p, i, progress }: { p: Product; i: number; progress: MotionVa
   return (
     <div id={`pr-${p.id}`} className="pr-panel" style={{ "--pc": p.color } as CSSProperties}>
       <motion.span className="pr-panel-num pr-par" style={{ x: numX }} aria-hidden="true">
-        {`0${i + 1}`}
+        {pad(i + 1)}
       </motion.span>
 
       <div className="pr-panel-in">
         <motion.div className="pr-panel-copy pr-par" style={{ x: textX, opacity: fade }}>
-          <span className="pr-kicker">
+          <p className="pr-kicker">
+            <span>[{pad(i + 1)}]</span> Product / {pad(i + 1)} of {pad(N)}
             <i />
-            Product 0{i + 1}
-          </span>
+          </p>
           <h2 className="pr-name">{p.name}</h2>
           <p className="pr-tag">{p.tag}</p>
           <p className="pr-copy">{p.copy}</p>
@@ -218,14 +290,15 @@ function Chapter({ p, i, progress }: { p: Product; i: number; progress: MotionVa
               <span key={t}>{t}</span>
             ))}
           </div>
-          <a href={mailto(`Enquiry: ${p.name}`)} className="pr-link">
-            Talk to us about {p.name} <ArrowUpRight size={16} />
-          </a>
+          <div className="mt-8">
+            <ActBtn href={mailto(`Enquiry: ${p.name}`)} kind="line">
+              Talk to us about {p.name}
+            </ActBtn>
+          </div>
         </motion.div>
 
         <motion.div className={`pr-panel-vis pr-par ${p.kind}`} style={{ x: visX, opacity: fade }}>
-          <div className="pr-vis-halo" aria-hidden="true" />
-          {p.kind === "browser" ? <BrowserFrame src={p.img} alt={p.name} /> : <PhoneFrame src={p.img} alt={p.name} />}
+          {p.kind === "browser" ? <BrowserFrame src={p.img} alt={p.name} url={p.url} /> : <PhoneFrame src={p.img} alt={p.name} />}
           <span className="pr-floater pr-floater-a">{p.tags[0]}</span>
           <span className="pr-floater pr-floater-b">{p.tags[1]}</span>
         </motion.div>
@@ -263,20 +336,20 @@ function Ecosystem() {
         <svg className="pr-eco-svg" viewBox="0 -50 1000 400" aria-hidden="true">
           <defs>
             <linearGradient id="prEcoGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
-              <stop offset="0%" stopColor="#F5A524" />
-              <stop offset="55%" stopColor="#18cb96" />
-              <stop offset="100%" stopColor="#5B8DEF" />
+              <stop offset="0%" stopColor="#27524B" />
+              <stop offset="55%" stopColor="#18CB96" />
+              <stop offset="100%" stopColor="#17322E" />
             </linearGradient>
           </defs>
           {LANE_Y.map((y, k) => (
-            <rect key={k} className="pr-lane-band" x="0" y={y - 42} width="1000" height="84" rx="14" />
+            <rect key={k} className="pr-lane-band" x="0" y={y - 42} width="1000" height="84" />
           ))}
           <path ref={pathRef} className="pr-eco-track" d={FLOW_PATH} />
           <motion.path className="pr-eco-fill" d={FLOW_PATH} style={{ pathLength: p }} />
           {NODES.map((n, i) => (
             <g key={i}>
-              <circle className={`pr-node ${on > i ? "on" : ""}`} cx={n.x} cy={LANE_Y[n.lane]} r={11} />
-              {on === i + 1 && <circle className="pr-node-ping" cx={n.x} cy={LANE_Y[n.lane]} r={11} />}
+              <rect className={`pr-node ${on > i ? "on" : ""}`} x={n.x - 10} y={LANE_Y[n.lane] - 10} width={20} height={20} />
+              {on === i + 1 && <rect className="pr-node-ping" x={n.x - 10} y={LANE_Y[n.lane] - 10} width={20} height={20} />}
             </g>
           ))}
           <circle ref={dotRef} className="pr-dot" cx={110} cy={60} r={6} />
@@ -301,7 +374,7 @@ function Ecosystem() {
       <ol className="pr-eco-list">
         {NODES.map((n, i) => (
           <li key={i}>
-            <em>{String(i + 1).padStart(2, "0")}</em>
+            <em>{pad(i + 1)}</em>
             <div>
               <small>
                 {LANES[n.lane].name} · {LANES[n.lane].app}
@@ -440,25 +513,51 @@ function Visual({ id }: { id: (typeof FEATURES)[number]["id"] }) {
 function Explorer() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useReducedMotion() ?? false;
+  // Visibility drives everything: autoplay, the progress fill and the visual
+  // entrance only run while the explorer is actually on screen.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [entries, setEntries] = useState(0); // bumps on each scroll-in to replay visuals
+  const seen = entries > 0;
 
   useEffect(() => {
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (!rootRef.current) return;
+    return inView(
+      rootRef.current,
+      () => {
+        setVisible(true);
+        setEntries((n) => n + 1);
+        return () => setVisible(false);
+      },
+      { amount: 0.35 }
+    );
   }, []);
 
+  const playing = visible && !paused && !reduced;
+
   useEffect(() => {
-    if (paused || reduced) return;
+    if (!playing) return;
     const t = setTimeout(() => setI((v) => (v + 1) % FEATURES.length), 6000);
     return () => clearTimeout(t);
-  }, [i, paused, reduced]);
+  }, [i, playing]);
 
   return (
-    <div className="pr-exp-grid" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div ref={rootRef} className="pr-exp-grid" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div role="tablist" aria-label="ProRota capabilities">
         {FEATURES.map((f, k) => (
-          <button key={f.id} role="tab" aria-selected={i === k} className={`pr-tab ${i === k ? "on" : ""}`} onClick={() => setI(k)}>
+          <motion.button
+            key={f.id}
+            role="tab"
+            aria-selected={i === k}
+            className={`pr-tab ${i === k ? "on" : ""}`}
+            onClick={() => setI(k)}
+            initial={reduced ? false : { opacity: 0, x: -28 }}
+            animate={seen || reduced ? { opacity: 1, x: 0 } : { opacity: 0, x: -28 }}
+            transition={{ delay: 0.08 * k, duration: 0.55, ease: [0.21, 0.47, 0.32, 0.98] }}
+          >
             <span className="pr-tab-head">
-              <small>{String(k + 1).padStart(2, "0")}</small>
+              <small>{pad(k + 1)}</small>
               <h3>{f.name}</h3>
             </span>
             <AnimatePresence initial={false}>
@@ -468,24 +567,38 @@ function Explorer() {
                 </motion.p>
               )}
             </AnimatePresence>
-            {i === k && <i key={`${k}-${paused}`} className={`pr-tab-fill ${paused || reduced ? "hold" : "run"}`} />}
-          </button>
+            {/* key restarts the 6s fill in step with the autoplay timer */}
+            {i === k && <i key={`${k}-${playing}-${entries}`} className={`pr-tab-fill ${playing ? "run" : "hold"}`} />}
+          </motion.button>
         ))}
       </div>
 
-      <div className="pr-stage2">
+      <motion.div
+        className="pr-stage2"
+        initial={reduced ? false : { opacity: 0, y: 32, scale: 0.97 }}
+        animate={seen || reduced ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 32, scale: 0.97 }}
+        transition={{ duration: 0.7, ease: [0.21, 0.47, 0.32, 0.98] }}
+      >
         <div className="pr-stage-bar">
           <i />
           <i />
-          <i />
+          <i className="em" />
           <span>Illustrative interface</span>
         </div>
         <AnimatePresence mode="wait">
-          <motion.div key={FEATURES[i].id} initial={{ opacity: 0, y: 18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.4 }}>
-            <Visual id={FEATURES[i].id} />
-          </motion.div>
+          {(seen || reduced) && (
+            <motion.div
+              key={`${FEATURES[i].id}-${entries}`}
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.4 }}
+            >
+              <Visual id={FEATURES[i].id} />
+            </motion.div>
+          )}
         </AnimatePresence>
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -494,7 +607,9 @@ function Explorer() {
 /*  Page                                                               */
 /* ------------------------------------------------------------------ */
 function ProductsBody() {
-  const chapRef = useRef<HTMLElement>(null);
+  const smooth = useLenis();
+  const heroRef = useRef<HTMLElement>(null);
+  const chapRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: cp } = useScroll({ target: chapRef, offset: ["start start", "end end"] });
   const x = useTransform(cp, [0, 1], ["0vw", `-${(N - 1) * 100}vw`]);
   const cpRange = PRODUCTS.map((_, i) => (N > 1 ? i / (N - 1) : 0));
@@ -502,16 +617,36 @@ function ProductsBody() {
   const [idx, setIdx] = useState(0);
   useMotionValueEvent(cp, "change", (v) => setIdx(Math.min(N - 1, Math.max(0, Math.round(v * (N - 1))))));
 
+  // Hero entrance: masked line rise + staggered fades (as on the home hero)
+  useLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap
+          .timeline({ defaults: { ease: "expo.out" } })
+          .from("[data-h-line]", { yPercent: 105, duration: 1.2, stagger: 0.08 }, 0.15)
+          .from("[data-h-fade]", { autoAlpha: 0, y: 18, duration: 0.9, stagger: 0.07 }, 0.5)
+          .from("[data-h-cell]", { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.06 }, 0.75)
+          .from("[data-h-rule]", { scaleX: 0, transformOrigin: "left", duration: 1.4 }, 0.4);
+      });
+    }, heroRef);
+    return () => ctx.revert();
+  }, []);
+
+  const scrollToY = (top: number) => (smooth.lenis ? smooth.lenis.scrollTo(top, { duration: 1.4 }) : window.scrollTo({ top, behavior: "smooth" }));
+
   const goTo = (k: number) => {
     const el = chapRef.current;
     if (!el) return;
     if (window.innerWidth <= 1024) {
-      document.getElementById(`pr-${PRODUCTS[k].id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const panel = document.getElementById(`pr-${PRODUCTS[k].id}`);
+      if (panel) scrollToY(panel.getBoundingClientRect().top + window.scrollY - 64);
       return;
     }
     const top = el.getBoundingClientRect().top + window.scrollY;
     const travel = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + travel * (k / (N - 1)), behavior: "smooth" });
+    scrollToY(top + travel * (k / (N - 1)));
   };
 
   return (
@@ -519,343 +654,362 @@ function ProductsBody() {
       <style>{CSS}</style>
 
       {/* ------------------------------ HERO ------------------------------ */}
-      <section className="pr-hero">
-        <div className="pr-hero-bg" aria-hidden="true">
-          <div className="pr-hero-glow" />
-          <div className="pr-hero-glow pr-hero-glow-2" />
-        </div>
-        <div className="pr-hero-in">
-          <div>
-            <motion.span className="dc-overline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
-              Products
-            </motion.span>
-            <h1 className="pr-h1" aria-label="Software we build, run and answer for.">
-              {["Software we build,", "run and answer for."].map((l, k) => (
-                <motion.span
-                  key={l}
-                  className={k === 1 ? "dc-accent" : undefined}
-                  aria-hidden="true"
-                  initial={{ opacity: 0, y: 24, filter: "blur(14px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ duration: 0.9, delay: 0.15 + k * 0.18, ease: "easeOut" }}
-                >
-                  {l}
-                </motion.span>
-              ))}
-            </h1>
-            <motion.p className="pr-hero-sub" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.6, ease: "easeOut" }}>
-              ProRota, NexEats, NexRider, Odlings Portal, and GTA Academy CMS are live platforms we engineer, operate, and maintain. When we tell you how something will behave in production, we speak from real production experience.
-            </motion.p>
-            <motion.div className="dc-cta-row" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.75, ease: "easeOut" }}>
-              <button className="dc-btn-primary" onClick={() => goTo(0)}>
-                Explore the products
-              </button>
-              <a href={mailto("Free consultation request")} className="dc-btn-outline">
-                Talk to us
-              </a>
-            </motion.div>
-            <div className="pr-chips">
-              {PRODUCTS.map((p, k) => (
-                <motion.button
-                  key={p.id}
-                  className="pr-chip"
-                  style={{ "--pc": p.color } as CSSProperties}
-                  onClick={() => goTo(k)}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.95 + k * 0.08, ease: "easeOut" }}
-                >
-                  <i />
-                  {p.name}
-                </motion.button>
-              ))}
+      <section ref={heroRef} data-tone="ink" className="t-ink glow-depth relative overflow-hidden pt-24 lg:pt-28">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+
+        <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+          <div data-h-fade className="flex items-center justify-between border-b border-rule-light py-4 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-soft">
+            <Scramble text="DevCraft / Products" />
+            <span className="hidden items-center gap-2 sm:flex">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-em opacity-75 motion-reduce:animate-none" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-em" />
+              </span>
+              <Scramble text={`${pad(N)} platforms · in production`} />
+            </span>
+          </div>
+
+          <div className="grid items-center gap-12 pb-14 pt-10 lg:grid-cols-12 lg:gap-8 lg:pb-16 lg:pt-14">
+            <div className="lg:col-span-6">
+              <div data-h-fade>
+                <Index n="00" tone="ink">
+                  Products
+                </Index>
+              </div>
+              <Heading as="h1" size="xl" tone="ink" className="mt-6">
+                <span className="sr-only">Software we build, run and answer for.</span>
+                {["Software we build,", "run and answer for."].map((l) => (
+                  <span key={l} className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
+                    <span data-h-line className="block">
+                      {l}
+                    </span>
+                  </span>
+                ))}
+              </Heading>
+              <Lead tone="ink" className="mt-7 max-w-xl">
+                <span data-h-fade className="block">
+                  ProRota, NexEats, NexRider, Odlings Portal, and GTA Academy CMS are live platforms we engineer, operate, and maintain. When we tell you how something will behave in production, we speak from real production experience.
+                </span>
+              </Lead>
+              <div data-h-fade className="mt-9 flex flex-wrap gap-3">
+                <ActBtn onClick={() => goTo(0)}>Explore the products</ActBtn>
+                <ActBtn href={mailto("Free consultation request")} kind="line">
+                  Talk to us
+                </ActBtn>
+              </div>
+            </div>
+            <div data-h-fade className="lg:col-span-6">
+              <HeroStage />
             </div>
           </div>
-          <HeroStage />
+
+          {/* product index cells — jump into the pinned chapters */}
+          <div className="relative overflow-hidden border-t border-rule-light">
+            <span data-h-rule className="absolute left-0 top-0 z-10 h-[2px] w-1/5 bg-em" aria-hidden />
+           <div className="-ml-px grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+            {PRODUCTS.map((p, k) => (
+              <button
+                key={p.id}
+                type="button"
+                data-h-cell
+                onClick={() => goTo(k)}
+                className="pr-cellbtn group relative cursor-pointer border-b border-l border-rule-light px-4 py-5 text-left transition-colors duration-300 hover:bg-paper/[0.04] lg:px-6 lg:py-7"
+              >
+                <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-paper-faint">
+                  <i className="h-1.5 w-1.5" style={{ background: p.color }} aria-hidden />
+                  {pad(k + 1)}
+                </span>
+                <span className="f-semi mt-2 flex items-center justify-between gap-2 font-display text-lg font-semibold tracking-tight text-paper sm:text-xl">
+                  {p.name}
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-paper-faint transition-colors duration-300 group-hover:text-em" aria-hidden />
+                </span>
+              </button>
+            ))}
+           </div>
+          </div>
+        </div>
+        <div className="relative mx-auto max-w-[1400px]">
+          <RegMarks className="text-paper-faint" />
         </div>
       </section>
-
-      <Slab from="#0A0E17" to="#0A0E17" />
 
       {/* ------------------- PINNED HORIZONTAL CHAPTERS ------------------- */}
-      <section ref={chapRef} className="pr-chap" id="products" style={{ "--n": N } as CSSProperties}>
-        <div className="pr-chap-stick">
-          <motion.div className="pr-glow" style={{ backgroundColor: glow }} aria-hidden="true" />
-          <div className="pr-count" aria-hidden="true">
-            0{idx + 1} / 0{N}
-          </div>
-          <motion.div className="pr-track" style={{ x }}>
-            {PRODUCTS.map((p, i) => (
-              <Chapter key={p.id} p={p} i={i} progress={cp} />
-            ))}
-          </motion.div>
-          <div className="pr-hud">
-            <div className="pr-hud-bar">
-              <motion.i style={{ scaleX: cp }} />
+      <section id="products" data-tone="night" className="t-night relative border-t border-rule-light">
+        <div ref={chapRef} className="pr-chap" style={{ "--n": N } as CSSProperties}>
+          <div className="pr-chap-stick">
+            <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+            <motion.div className="pr-glow" style={{ backgroundColor: glow }} aria-hidden="true" />
+            <div className="pr-count" aria-hidden="true">
+              <span>{pad(idx + 1)}</span> / {pad(N)}
             </div>
-            <div className="pr-hud-items">
-              {PRODUCTS.map((p, k) => (
-                <button key={p.id} className={idx === k ? "on" : ""} style={{ "--pc": p.color } as CSSProperties} onClick={() => goTo(k)}>
-                  0{k + 1} {p.name}
-                </button>
+            <motion.div className="pr-track" style={{ x }}>
+              {PRODUCTS.map((p, i) => (
+                <Chapter key={p.id} p={p} i={i} progress={cp} />
               ))}
+            </motion.div>
+            <div className="pr-hud">
+              <div className="pr-hud-items">
+                {PRODUCTS.map((p, k) => (
+                  <button key={p.id} type="button" className={idx === k ? "on" : ""} style={{ "--pc": p.color } as CSSProperties} onClick={() => goTo(k)}>
+                    {pad(k + 1)} {p.name}
+                  </button>
+                ))}
+              </div>
+              <div className="pr-hud-bar">
+                <motion.i style={{ scaleX: cp }} />
+              </div>
             </div>
           </div>
         </div>
       </section>
-
-      <Slab from="#0A0E17" to="#F3EFE7" light />
 
       {/* ------------------------- ORDER FLOW ------------------------- */}
-      <section className="pr-eco">
-        <div className="dc-wrap">
-          <Reveal>
-            <span className="dc-overline">The NexEats ecosystem</span>
-            <h2 className="dc-h2">One order, three screens, no dropped hand-offs.</h2>
-            <p className="dc-p">NexRider is the companion to NexEats. The diner&apos;s app, the restaurant&apos;s dashboard and the rider&apos;s app each show one order from a different side — scroll to follow it through.</p>
-          </Reveal>
+      <section data-tone="paper" className="t-paper relative overflow-hidden">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-8" data-reveal="heading">
+              <Index n="01">The NexEats ecosystem</Index>
+              <Heading className="mt-6">One order, three screens, no dropped hand-offs.</Heading>
+            </div>
+            <div className="self-end lg:col-span-4" data-reveal>
+              <Lead>
+                NexRider is the companion to NexEats. The diner&apos;s app, the restaurant&apos;s dashboard and the rider&apos;s app each show one order from a different side — scroll to follow it through.
+              </Lead>
+            </div>
+          </div>
           <Ecosystem />
-        </div>
+        </GsapReveal>
       </section>
-
-      <Slab from="#F3EFE7" to="#0A0E17" light />
 
       {/* ------------------------- PROROTA EXPLORER ------------------------- */}
-      <section className="pr-exp">
-        <div className="dc-wrap">
-          <Reveal>
-            <span className="dc-overline">Inside ProRota</span>
-            <h2 className="dc-h2">Everything a service business schedules, checks and pays.</h2>
-            <p className="dc-p">Five capabilities, one platform. Pick one — or watch them cycle.</p>
-          </Reveal>
-        </div>
-        <div className="pr-exp-wrap">
-          <Explorer />
-        </div>
+      <section data-tone="mint" className="t-mint relative overflow-hidden">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-8" data-reveal="heading">
+              <Index n="02" tone="mint">
+                Inside ProRota
+              </Index>
+              <Heading tone="mint" className="mt-6">
+                Everything a service business schedules, checks and pays.
+              </Heading>
+            </div>
+            <div className="self-end lg:col-span-4" data-reveal>
+              <Lead tone="mint">Five capabilities, one platform. Pick one — or watch them cycle.</Lead>
+            </div>
+          </div>
+          <div className="mt-14 lg:mt-20">
+            <Explorer />
+          </div>
+          <div className="mt-16 flex justify-end border-t border-rule pt-8">
+            <Btn href="/services" kind="text" tone="mint">
+              See everything we build
+            </Btn>
+          </div>
+        </GsapReveal>
       </section>
-
-      <Slab from="#0A0E17" to="#0A0E17" />
-
-      <ContactBand
-        title="Building something like this?"
-        text="Tell us about the product you have in mind — we'll tell you honestly what it takes to build, launch and run."
-        subject="Product enquiry"
-        extra={
-          <p className="pr-more">
-            <Link href="/services">See everything we build →</Link>
-          </p>
-        }
-      />
     </>
   );
 }
 
 export default function ProductsPage() {
   return (
-    <DcPage>
-      <ProductsBody />
-    </DcPage>
+    <MotionConfig reducedMotion="user">
+      <div className="relative overflow-x-clip">
+        <ProductsBody />
+      </div>
+    </MotionConfig>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Styles                                                             */
+/*  Styles — palette only (see app/globals.css "Assembled")            */
 /* ------------------------------------------------------------------ */
 const CSS = `
-/* hero */
-.pr-hero{position:relative;padding:9rem 1.5rem 4rem;overflow:hidden}
-.pr-hero-bg{position:absolute;inset:0;pointer-events:none}
-.pr-hero-glow{position:absolute;top:-4rem;right:8%;width:560px;height:560px;border-radius:50%;background:rgba(24,203,150,.12);filter:blur(160px)}
-.pr-hero-glow-2{top:auto;right:auto;left:-6rem;bottom:-8rem;width:440px;height:440px;background:rgba(245,165,36,.09)}
-.pr-hero-in{position:relative;z-index:2;max-width:80rem;margin:0 auto;display:grid;grid-template-columns:.95fr 1.15fr;gap:2rem;align-items:center}
-@media(max-width:1024px){.pr-hero-in{grid-template-columns:1fr;gap:4rem}}
-.pr-h1{font-family:var(--font-display);font-size:clamp(2.6rem,5.4vw,4.9rem);font-weight:600;line-height:1.05;letter-spacing:-.028em;margin-top:1.25rem}
-.pr-h1 span{display:block;width:fit-content}
-.pr-hero-sub{margin-top:1.75rem;max-width:32rem;font-size:1.0625rem;color:var(--ink-soft)}
-.pr-chips{margin-top:3.5rem;display:flex;flex-wrap:wrap;gap:.6rem}
-.pr-chip{display:inline-flex;align-items:center;gap:.6rem;padding:.55rem 1.1rem;border:1px solid var(--line);border-radius:9999px;background:rgba(255,255,255,.02);color:var(--ink);font:inherit;font-size:.85rem;font-weight:500;cursor:pointer;transition:border-color .25s,background .25s,transform .25s}
-.pr-chip i{width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:0 0 10px var(--pc)}
-.pr-chip:hover{border-color:var(--pc);transform:translateY(-2px);background:rgba(255,255,255,.05)}
-
-.pr-stage-wrap{position:relative;perspective:1400px;min-height:clamp(340px,46vw,620px)}
+/* hero stage */
+.pr-stage-wrap{position:relative;perspective:1400px;min-height:clamp(300px,46vw,560px)}
 .pr-stage{position:absolute;inset:0}
 .pr-l{position:absolute}
-.pr-l-back{width:82%;right:0;top:6%}
-.pr-l-a{width:26%;left:1%;bottom:0}
-.pr-l-b{width:23%;right:5%;bottom:-4%}
+.pr-l-back{width:84%;right:0;top:4%}
+.pr-l-a{width:26%;left:1%;bottom:2%}
+.pr-l-b{width:23%;right:4%;bottom:-4%}
 .pr-rings{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.pr-rings span{position:absolute;border-radius:50%;border:1px dashed rgba(255,255,255,.09);animation:prSpin 60s linear infinite}
+.pr-rings span{position:absolute;border-radius:50%;border:1px dashed var(--color-rule-light);animation:prSpin 60s linear infinite}
 .pr-rings span:first-child{width:78%;aspect-ratio:1}
-.pr-rings span:last-child{width:104%;aspect-ratio:1;border-style:solid;border-color:rgba(255,255,255,.045);animation-direction:reverse;animation-duration:90s}
+.pr-rings span:last-child{width:104%;aspect-ratio:1;border-style:solid;border-color:rgb(220 235 230 / .06);animation-direction:reverse;animation-duration:90s}
 @keyframes prSpin{to{transform:rotate(360deg)}}
 .pr-float{animation:prFloat 7s ease-in-out infinite}
 .pr-float-2{animation-duration:8.5s;animation-delay:-2s}
 .pr-float-3{animation-duration:6.5s;animation-delay:-4s}
 @keyframes prFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 
-/* frames */
-.pr-browser{border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#0d1320;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.55)}
-.pr-browser-bar{display:flex;align-items:center;gap:.4rem;height:34px;padding:0 .9rem;background:#111a2b;border-bottom:1px solid rgba(255,255,255,.08)}
-.pr-browser-bar i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18)}
-.pr-browser-bar span{margin-left:.8rem;height:14px;width:34%;border-radius:9999px;background:rgba(255,255,255,.07)}
-.pr-browser-screen{aspect-ratio:16/10;background:#0b1220}
+/* frames — same language as components/ui/ShotFrame */
+.pr-browser{border-radius:6px;border:1px solid rgb(220 235 230 / .1);background:var(--color-ink);overflow:hidden;box-shadow:0 40px 90px -30px rgb(5 10 9 / .85)}
+.pr-browser-bar{display:flex;align-items:center;gap:.375rem;height:34px;padding:0 .9rem;background:var(--color-ink);border-bottom:1px solid rgb(220 235 230 / .1)}
+.pr-browser-bar i{width:8px;height:8px;background:rgb(220 235 230 / .25)}
+.pr-browser-bar i.em{background:var(--color-em)}
+.pr-browser-bar span{margin-left:.75rem;height:20px;min-width:0;max-width:60%;flex:1;display:flex;align-items:center;gap:.3rem;padding:0 .6rem;overflow:hidden;white-space:nowrap;background:rgb(220 235 230 / .06);color:rgb(220 235 230 / .55);font-family:var(--font-mono),monospace;font-size:10.5px}
+.pr-browser-bar span b{font-weight:400;color:var(--color-em)}
+.pr-browser-screen{position:relative;aspect-ratio:16/10;background:var(--color-night)}
 .pr-browser-screen img,.pr-phone-screen img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.pr-phone{position:relative;width:100%;aspect-ratio:9/19;padding:6px;border-radius:2.1rem;background:#05070c;border:1px solid rgba(255,255,255,.16);box-shadow:0 36px 80px rgba(0,0,0,.6)}
-.pr-phone-notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:32%;height:14px;border-radius:9999px;background:#05070c;z-index:2}
-.pr-phone-screen{width:100%;height:100%;border-radius:1.7rem;overflow:hidden;background:#0b1220}
+.pr-phone{position:relative;width:100%;padding:7px;border-radius:2.4rem;background:var(--color-ink);border:1px solid rgb(220 235 230 / .1);box-shadow:0 40px 90px -30px rgb(5 10 9 / .85)}
+.pr-phone-notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:30%;height:16px;border-radius:9999px;background:var(--color-ink);z-index:2}
+.pr-phone-screen{position:relative;width:100%;aspect-ratio:var(--ar,9/19);border-radius:2rem;overflow:hidden;background:var(--color-night)}
+
+/* hero index cells */
+@media(max-width:639px){.pr-cellbtn:nth-last-child(1){grid-column:span 2}}
 
 /* pinned chapters */
-.pr-chap{position:relative;height:calc(var(--n)*100vh);background:var(--bg)}
+.pr-chap{position:relative;height:calc(var(--n)*100vh)}
 .pr-chap-stick{position:sticky;top:0;height:100vh;overflow:hidden}
-.pr-glow{position:absolute;left:50%;top:50%;width:60vw;height:60vw;max-width:900px;max-height:900px;transform:translate(-50%,-50%);border-radius:50%;filter:blur(150px);opacity:.26;pointer-events:none}
+.pr-glow{position:absolute;left:50%;top:55%;width:60vw;height:60vw;max-width:900px;max-height:900px;transform:translate(-50%,-50%);border-radius:50%;filter:blur(160px);opacity:.12;pointer-events:none}
 .pr-track{position:relative;z-index:1;display:flex;height:100%;width:calc(var(--n)*100vw);will-change:transform}
-.pr-panel{position:relative;flex:0 0 100vw;height:100%;display:flex;align-items:center;padding:6rem 1.5rem 7rem}
-.pr-panel-num{position:absolute;left:2vw;bottom:-6vh;font-family:var(--font-display);font-weight:700;font-size:clamp(14rem,34vw,34rem);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.07);-webkit-text-stroke:1px color-mix(in srgb,var(--pc) 26%,transparent);pointer-events:none;user-select:none}
-.pr-panel-in{position:relative;z-index:2;max-width:80rem;width:100%;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
-.pr-kicker{display:inline-flex;align-items:center;gap:.6rem;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--pc)}
-.pr-kicker i{width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:0 0 12px var(--pc)}
-.pr-name{font-family:var(--font-display);font-size:clamp(3.2rem,8vw,7rem);font-weight:600;letter-spacing:-.035em;line-height:.95;margin-top:1rem}
-.pr-tag{margin-top:1rem;color:var(--pc);font-weight:500}
-.pr-copy{margin-top:1.25rem;max-width:34rem;color:var(--ink-soft);font-size:1.02rem}
-.pr-tags{margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:.5rem}
-.pr-tags span{padding:.3rem .9rem;border-radius:9999px;font-size:.75rem;color:var(--ink);border:1px solid rgba(255,255,255,.14);border:1px solid color-mix(in srgb,var(--pc) 40%,transparent);background:rgba(255,255,255,.03)}
-.pr-link{display:inline-flex;align-items:center;gap:.4rem;margin-top:2rem;font-family:var(--font-display);font-size:.95rem;font-weight:600;color:var(--pc);text-decoration:none;transition:gap .2s,color .2s}
-.pr-link:hover{gap:.7rem;color:var(--ink)}
+.pr-panel{position:relative;flex:0 0 100vw;height:100%;display:flex;align-items:center;padding:6rem 3rem 8rem}
+.pr-panel-num{position:absolute;left:2vw;bottom:-6vh;font-family:var(--font-display);font-stretch:125%;font-weight:700;font-size:clamp(14rem,34vw,34rem);line-height:.8;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px rgb(220 235 230 / .07);-webkit-text-stroke:1.5px color-mix(in srgb,var(--pc) 22%,transparent);pointer-events:none;user-select:none}
+.pr-panel-in{position:relative;z-index:2;max-width:1304px;width:100%;margin:0 auto;display:grid;grid-template-columns:5fr 7fr;gap:4rem;align-items:center}
+.pr-kicker{display:flex;align-items:center;gap:.6rem;font-family:var(--font-mono),monospace;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.2em;color:var(--color-paper-soft)}
+.pr-kicker span{color:var(--color-em)}
+.pr-kicker i{height:1px;width:2.5rem;background:var(--pc);opacity:.7}
+.pr-name{font-family:var(--font-display);font-stretch:125%;font-size:clamp(2.6rem,5.6vw,5.4rem);font-weight:700;letter-spacing:-.045em;line-height:.95;margin-top:1.25rem;color:var(--color-paper)}
+.pr-tag{margin-top:1rem;color:var(--color-em);font-weight:500;font-size:1.05rem}
+.pr-copy{margin-top:1.1rem;max-width:32rem;color:var(--color-paper-soft);font-size:1rem;line-height:1.65}
+.pr-tags{margin-top:1.6rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.pr-tags span{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .65rem;font-family:var(--font-mono),monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--color-paper-soft);border:1px solid var(--color-rule-light)}
+.pr-tags span::before{content:'';width:5px;height:5px;background:var(--pc)}
 .pr-panel-vis{position:relative;display:flex;align-items:center;justify-content:center}
-.pr-panel-vis.browser{padding:0 0 0 1rem}
 .pr-panel-vis.browser .pr-browser{width:100%}
-.pr-panel-vis.phone .pr-phone{width:min(16rem,calc((100vh - 14rem) * .4737))}
-.pr-panel-vis.phone .pr-phone{transform:rotate(-3deg)}
-.pr-vis-halo{position:absolute;inset:8%;border-radius:50%;background:var(--pc);opacity:.13;filter:blur(90px)}
-.pr-floater{position:absolute;padding:.4rem 1rem;border-radius:9999px;font-size:.78rem;font-weight:500;background:rgba(10,14,23,.88);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:prFloat 6s ease-in-out infinite;white-space:nowrap}
-.pr-floater::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pc);margin-right:.5rem;vertical-align:middle}
-.pr-floater-a{left:2%;top:14%}
-.pr-floater-b{right:0;bottom:16%;animation-delay:-3s}
-.pr-count{position:absolute;right:1.5rem;top:6.2rem;z-index:5;font-family:monospace;font-size:.8rem;color:var(--ink-soft);letter-spacing:.08em}
-.pr-hud{position:absolute;left:0;right:0;bottom:2rem;z-index:5;display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:0 1.5rem}
-.pr-hud-bar{width:min(28rem,80%);height:2px;background:var(--line);border-radius:2px;overflow:hidden}
-.pr-hud-bar i{display:block;height:100%;transform-origin:0 50%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
-.pr-hud-items{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
-.pr-hud-items button{font-family:monospace;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:.4rem .9rem;border-radius:9999px;border:1px solid var(--line);background:none;color:var(--ink-soft);cursor:pointer;transition:color .25s,border-color .25s,background .25s}
-.pr-hud-items button:hover{color:var(--ink)}
-.pr-hud-items button.on{color:var(--ink);border-color:var(--pc);background:rgba(255,255,255,.05)}
+.pr-panel-vis.phone .pr-phone{width:min(16rem,calc((100vh - 15rem) * .4737))}
+.pr-floater{position:absolute;display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .8rem;font-family:var(--font-mono),monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--color-paper);background:rgb(5 10 9 / .92);border:1px solid var(--color-rule-light);animation:prFloat 6s ease-in-out infinite;white-space:nowrap;z-index:3}
+.pr-floater::before{content:'';width:6px;height:6px;background:var(--pc)}
+.pr-floater-a{left:0;top:10%}
+.pr-floater-b{right:0;bottom:12%;animation-delay:-3s}
+.pr-count{position:absolute;right:3rem;top:6.5rem;z-index:5;font-family:var(--font-mono),monospace;font-size:12px;color:var(--color-paper-soft);letter-spacing:.08em}
+.pr-count span{color:var(--color-paper)}
+.pr-hud{position:absolute;left:0;right:0;bottom:2rem;z-index:5;max-width:1400px;margin:0 auto;padding:0 3rem;display:flex;flex-direction:column;gap:.9rem}
+.pr-hud-bar{width:100%;height:1px;background:var(--color-rule-light)}
+.pr-hud-bar i{display:block;height:2px;margin-top:-.5px;transform-origin:0 50%;background:var(--color-em)}
+.pr-hud-items{display:flex;gap:.25rem;flex-wrap:wrap}
+.pr-hud-items button{position:relative;font-family:var(--font-mono),monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:.45rem .8rem .45rem 1.4rem;border:1px solid transparent;background:none;color:var(--color-paper-faint);cursor:pointer;transition:color .25s,border-color .25s}
+.pr-hud-items button::before{content:'';position:absolute;left:.6rem;top:50%;width:5px;height:5px;margin-top:-2.5px;background:var(--pc);opacity:.4;transition:opacity .25s}
+.pr-hud-items button:hover{color:var(--color-paper)}
+.pr-hud-items button.on{color:var(--color-paper);border-color:var(--color-rule-light)}
+.pr-hud-items button.on::before{opacity:1}
 @media(max-width:1024px){
   .pr-chap{height:auto}
   .pr-chap-stick{position:static;height:auto;overflow:visible}
   .pr-track{flex-direction:column;width:100%;transform:none!important}
-  .pr-panel{flex:none;width:100%;height:auto;padding:5rem 1.5rem;overflow:hidden}
+  .pr-panel{flex:none;width:100%;height:auto;padding:5rem 1.25rem;overflow:hidden;border-bottom:1px solid var(--color-rule-light)}
   .pr-panel-in{grid-template-columns:1fr;gap:3rem}
   .pr-par{transform:none!important;opacity:1!important}
   .pr-hud,.pr-count,.pr-glow{display:none}
-  .pr-panel-num{font-size:12rem;bottom:auto;top:1rem;left:auto;right:-1rem}
+  .pr-panel-num{font-size:11rem;bottom:auto;top:1.5rem;left:auto;right:-1rem}
   .pr-panel-vis.phone .pr-phone{width:15rem}
 }
+@media(min-width:640px) and (max-width:1024px){.pr-panel{padding:5rem 2rem}}
+@media(max-width:639px){.pr-floater{display:none}}
 
-/* order flow */
-.pr-eco{background:var(--surface);color:var(--ink-dark);padding:5rem 1.5rem 9rem}
-.pr-eco .dc-overline{color:#10946d}
-.pr-eco .dc-p{color:var(--muted-dark)}
+/* order flow (paper) */
 .pr-eco-plot{position:relative;margin-top:4.5rem;aspect-ratio:1000/400}
 .pr-eco-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.pr-lane-band{fill:rgba(0,0,0,.04)}
-.pr-eco-track{fill:none;stroke:rgba(0,0,0,.2);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round}
-.pr-eco-fill{fill:none;stroke:url(#prEcoGrad);stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(24,203,150,.5))}
-.pr-node{fill:#F3EFE7;stroke:rgba(0,0,0,.28);stroke-width:2;transition:fill .4s,stroke .4s}
-.pr-node.on{fill:#18cb96;stroke:#18cb96}
-.pr-node-ping{fill:none;stroke:#18cb96;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:prPing 1.8s ease-out infinite}
-@keyframes prPing{from{transform:scale(1);opacity:.7}to{transform:scale(3);opacity:0}}
-.pr-dot{fill:#fff;stroke:#18cb96;stroke-width:2;filter:drop-shadow(0 0 8px #18cb96)}
-.pr-lane-name{position:absolute;left:.4%;transform:translateY(-50%);font-family:monospace;font-size:clamp(.58rem,.9vw,.74rem);text-transform:uppercase;letter-spacing:.08em;color:#8a8474;line-height:1.5}
-.pr-lane-name b{display:block;color:var(--ink-dark);font-weight:600}
+.pr-lane-band{fill:rgb(23 50 46 / .045);stroke:rgb(23 50 46 / .1);stroke-width:1}
+.pr-eco-track{fill:none;stroke:var(--color-rule-strong);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round}
+.pr-eco-fill{fill:none;stroke:url(#prEcoGrad);stroke-width:3.5;stroke-linecap:round}
+.pr-node{fill:var(--color-paper);stroke:rgb(23 50 46 / .4);stroke-width:2;transition:fill .4s,stroke .4s}
+.pr-node.on{fill:var(--color-em);stroke:var(--color-ink)}
+.pr-node-ping{fill:none;stroke:var(--color-em);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:prPing 1.8s ease-out infinite}
+@keyframes prPing{from{transform:scale(1);opacity:.8}to{transform:scale(2.8);opacity:0}}
+.pr-dot{fill:var(--color-ink);stroke:var(--color-em);stroke-width:3}
+.pr-lane-name{position:absolute;left:.4%;transform:translateY(-50%);font-family:var(--font-mono),monospace;font-size:clamp(.58rem,.9vw,.72rem);text-transform:uppercase;letter-spacing:.14em;color:var(--color-char-faint);line-height:1.5}
+.pr-lane-name b{display:block;color:var(--color-ink);font-weight:600}
 .pr-eco-label{position:absolute;transform:translate(-50%,-100%);text-align:center;width:15%;min-width:6.5rem;opacity:.3;transition:opacity .5s}
 .pr-eco-label.on{opacity:1}
-.pr-eco-label b{display:block;font-family:var(--font-display);font-size:clamp(.74rem,1.2vw,1.02rem);font-weight:600;line-height:1.25}
-.pr-eco-label span{display:block;margin-top:.2rem;font-size:clamp(.62rem,.9vw,.8rem);color:var(--muted-dark);line-height:1.35}
+.pr-eco-label b{display:block;font-family:var(--font-display);font-stretch:112%;font-size:clamp(.74rem,1.2vw,1.02rem);font-weight:600;line-height:1.25;color:var(--color-ink)}
+.pr-eco-label span{display:block;margin-top:.2rem;font-size:clamp(.62rem,.9vw,.8rem);color:var(--color-char-soft);line-height:1.35}
 .pr-eco-list{display:none}
 @media(max-width:900px){
   .pr-eco-plot{display:none}
-  .pr-eco-list{display:block;margin-top:3rem;border-left:1px solid rgba(0,0,0,.14);padding-left:1.5rem}
-  .pr-eco-list li{position:relative;display:flex;gap:1rem;padding:0 0 2rem}
+  .pr-eco-list{display:block;margin-top:3rem;margin-left:1.05rem;border-left:1px solid var(--color-rule-strong);padding-left:1.75rem}
+  .pr-eco-list li{position:relative;display:flex;gap:1rem;padding:0 0 2.25rem}
   .pr-eco-list li:last-child{padding-bottom:0}
-  .pr-eco-list em{position:absolute;left:-2.55rem;top:0;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--surface);border:1px solid rgba(24,203,150,.6);color:#10946d;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:monospace;font-size:.7rem}
-  .pr-eco-list small{display:block;font-family:monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:#8a8474}
-  .pr-eco-list b{display:block;font-family:var(--font-display);font-size:1.1rem;font-weight:600}
-  .pr-eco-list span{display:block;color:var(--muted-dark);font-size:.92rem}
+  .pr-eco-list em{position:absolute;left:-2.85rem;top:0;width:2.1rem;height:2.1rem;background:var(--color-ink);color:var(--color-em);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--font-mono),monospace;font-size:.7rem}
+  .pr-eco-list small{display:block;font-family:var(--font-mono),monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.14em;color:var(--color-char-faint)}
+  .pr-eco-list b{display:block;margin-top:.25rem;font-family:var(--font-display);font-stretch:112%;font-size:1.15rem;font-weight:600;color:var(--color-ink)}
+  .pr-eco-list span{display:block;margin-top:.2rem;color:var(--color-char-soft);font-size:.94rem;line-height:1.55}
 }
 
-/* explorer */
-.pr-exp{background:var(--bg);padding:5rem 1.5rem 7rem}
-.pr-exp-wrap{max-width:80rem;margin:4.5rem auto 0}
-.pr-exp-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:5rem;align-items:center}
+/* explorer (mint band, ink interface window) */
+.pr-exp-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:5rem;align-items:center}
 @media(max-width:1024px){.pr-exp-grid{grid-template-columns:1fr;gap:3rem}}
-.pr-tab{position:relative;display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;cursor:pointer;padding:1.35rem 0}
-.pr-tab:last-child{border-bottom:1px solid var(--line)}
+.pr-tab{position:relative;display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--color-rule-strong);color:inherit;font:inherit;cursor:pointer;padding:1.35rem 0}
+.pr-tab:last-child{border-bottom:1px solid var(--color-rule-strong)}
 .pr-tab-head{display:flex;align-items:baseline;gap:1rem}
-.pr-tab small{font-family:monospace;font-size:.72rem;color:#4f556d;transition:color .3s}
-.pr-tab h3{font-family:var(--font-display);font-size:clamp(1.3rem,2.3vw,1.9rem);font-weight:500;color:#5b6180;transition:color .3s}
-.pr-tab.on small{color:var(--accent)}
-.pr-tab.on h3,.pr-tab:hover h3{color:var(--ink)}
-.pr-tab p{color:var(--ink-soft);font-size:.95rem;max-width:30rem;padding:.7rem 0 0 2.15rem}
-.pr-tab-fill{position:absolute;left:0;bottom:-1px;height:2px;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.pr-tab small{font-family:var(--font-mono),monospace;font-size:.72rem;color:var(--color-char-faint);transition:color .3s}
+.pr-tab h3{font-family:var(--font-display);font-stretch:112%;font-size:clamp(1.25rem,2.3vw,1.85rem);font-weight:600;letter-spacing:-.025em;color:var(--color-char-faint);transition:color .3s}
+.pr-tab.on small{color:var(--color-ink)}
+.pr-tab.on h3,.pr-tab:hover h3{color:var(--color-ink)}
+.pr-tab p{color:var(--color-char-soft);font-size:.95rem;line-height:1.6;max-width:30rem;padding:.7rem 0 0 2.15rem}
+.pr-tab-fill{position:absolute;left:0;bottom:-1px;height:2px;width:100%;transform-origin:0 50%;background:var(--color-ink)}
 .pr-tab-fill.run{animation:prFill 6s linear forwards}
 .pr-tab-fill.hold{opacity:.4}
 @keyframes prFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.pr-stage2{position:relative;border-radius:1.25rem;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012));min-height:25rem;padding:1.5rem;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
-.pr-stage2::before{content:'';position:absolute;top:-30%;right:-20%;width:70%;aspect-ratio:1;border-radius:50%;background:rgba(24,203,150,.12);filter:blur(90px);pointer-events:none}
-.pr-stage-bar{position:relative;display:flex;align-items:center;gap:.4rem;margin-bottom:1.5rem}
-.pr-stage-bar i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.14)}
-.pr-stage-bar span{margin-left:auto;font-family:monospace;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#5b6180}
+.pr-stage2{position:relative;border-radius:6px;border:1px solid rgb(5 10 9 / .3);background:var(--color-ink);color:var(--color-paper);min-height:25rem;padding:1.5rem;box-shadow:0 40px 80px -40px rgb(5 10 9 / .7);overflow:hidden;background-image:radial-gradient(60% 50% at 100% 0%,rgb(39 82 75 / .55),transparent 70%)}
+.pr-stage-bar{position:relative;display:flex;align-items:center;gap:.375rem;margin:-1.5rem -1.5rem 1.5rem;padding:0 1.25rem;height:36px;border-bottom:1px solid rgb(220 235 230 / .1)}
+.pr-stage-bar i{width:8px;height:8px;background:rgb(220 235 230 / .25)}
+.pr-stage-bar i.em{background:var(--color-em)}
+.pr-stage-bar span{margin-left:auto;font-family:var(--font-mono),monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--color-paper-faint)}
 .pr-stage2>div:last-child{position:relative}
 
-.pr-sched{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem}
-.pr-sched-h{font-family:monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:#5b6180;text-align:center}
-.pr-cell{display:block;height:3.3rem;border-radius:.65rem;border:1px dashed rgba(255,255,255,.12)}
-.pr-cell.t1{background:rgba(24,203,150,.22);border:1px solid rgba(24,203,150,.45)}
-.pr-cell.t2{background:rgba(91,141,239,.2);border:1px solid rgba(91,141,239,.42)}
-.pr-cell.t3{background:rgba(245,165,36,.18);border:1px solid rgba(245,165,36,.6);animation:prGap 1.8s ease-in-out infinite}
-@keyframes prGap{0%,100%{box-shadow:0 0 0 0 rgba(245,165,36,.4)}50%{box-shadow:0 0 0 7px rgba(245,165,36,0)}}
-.pr-legend{margin-top:1.25rem;font-size:.75rem;color:#6b7190;display:flex;align-items:center;gap:.5rem}
-.pr-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:.6rem}
-.pr-legend i.t1{background:rgba(24,203,150,.6);margin-left:0}
-.pr-legend i.t3{background:rgba(245,165,36,.75)}
+.pr-sched{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.pr-sched-h{font-family:var(--font-mono),monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--color-paper-soft);text-align:center}
+.pr-cell{display:block;height:3.3rem;border:1px dashed rgb(220 235 230 / .14)}
+.pr-cell.t1{background:rgb(24 203 150 / .2);border:1px solid rgb(24 203 150 / .45)}
+.pr-cell.t2{background:rgb(77 123 115 / .3);border:1px solid rgb(143 184 174 / .35)}
+.pr-cell.t3{background:rgb(220 235 230 / .1);border:1px solid var(--color-paper);animation:prGap 1.8s ease-in-out infinite}
+@keyframes prGap{0%,100%{box-shadow:0 0 0 0 rgb(220 235 230 / .35)}50%{box-shadow:0 0 0 6px rgb(220 235 230 / 0)}}
+.pr-legend{margin-top:1.25rem;font-size:.75rem;color:var(--color-paper-soft);display:flex;align-items:center;gap:.5rem}
+.pr-legend i{display:inline-block;width:10px;height:10px;margin-left:.6rem}
+.pr-legend i.t1{background:rgb(24 203 150 / .6);margin-left:0}
+.pr-legend i.t3{background:rgb(220 235 230 / .2);border:1px solid var(--color-paper)}
 
-.pr-gps{position:relative;height:18rem;border-radius:1rem;overflow:hidden;background:#0c1322;border:1px solid rgba(255,255,255,.06)}
-.pr-gps-grid{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:34px 34px}
-.pr-ring{position:absolute;left:50%;top:46%;width:8rem;height:8rem;margin:-4rem 0 0 -4rem;border-radius:50%;border:1.5px solid rgba(24,203,150,.6);animation:prRadar 2.6s ease-out infinite}
+.pr-gps{position:relative;height:18rem;overflow:hidden;background:var(--color-night);border:1px solid rgb(220 235 230 / .08)}
+.pr-gps-grid{position:absolute;inset:0;background-image:linear-gradient(rgb(220 235 230 / .07) 1px,transparent 1px),linear-gradient(90deg,rgb(220 235 230 / .07) 1px,transparent 1px);background-size:34px 34px}
+.pr-ring{position:absolute;left:50%;top:46%;width:8rem;height:8rem;margin:-4rem 0 0 -4rem;border-radius:50%;border:1.5px solid rgb(24 203 150 / .6);animation:prRadar 2.6s ease-out infinite}
 @keyframes prRadar{from{transform:scale(.3);opacity:.9}to{transform:scale(2.4);opacity:0}}
-.pr-fence{position:absolute;left:50%;top:46%;width:11rem;height:11rem;margin:-5.5rem 0 0 -5.5rem;border-radius:50%;border:1px dashed rgba(255,255,255,.28)}
-.pr-pin{position:absolute;left:50%;top:46%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(24,203,150,.25),0 0 22px var(--accent)}
-.pr-pill{position:absolute;left:50%;bottom:1.1rem;transform:translateX(-50%);display:inline-flex;align-items:center;gap:.45rem;padding:.45rem 1rem;border-radius:9999px;font-size:.8rem;font-weight:500;background:rgba(24,203,150,.14);border:1px solid rgba(24,203,150,.45);color:#7ff0cb;white-space:nowrap}
+.pr-fence{position:absolute;left:50%;top:46%;width:11rem;height:11rem;margin:-5.5rem 0 0 -5.5rem;border-radius:50%;border:1px dashed rgb(220 235 230 / .3)}
+.pr-pin{position:absolute;left:50%;top:46%;width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--color-em);box-shadow:0 0 0 5px rgb(24 203 150 / .22)}
+.pr-pill{position:absolute;left:50%;bottom:1.1rem;transform:translateX(-50%);display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .9rem;font-size:.8rem;font-weight:500;background:var(--color-ink);border:1px solid rgb(24 203 150 / .5);color:var(--color-em);white-space:nowrap}
 .pr-pill-static{position:static;transform:none;margin-top:1.4rem}
 
 .pr-comp-chips{display:flex;gap:.5rem;margin-bottom:1rem}
-.pr-comp-chips span{font-family:monospace;font-size:.7rem;letter-spacing:.08em;padding:.25rem .7rem;border-radius:9999px;border:1px solid rgba(91,141,239,.5);color:#9db9f5;background:rgba(91,141,239,.1)}
-.pr-comp-row{display:flex;align-items:center;gap:.9rem;padding:.95rem 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.pr-comp-chips span{font-family:var(--font-mono),monospace;font-size:.68rem;letter-spacing:.12em;padding:.25rem .65rem;border:1px solid rgb(143 184 174 / .45);color:var(--color-mint)}
+.pr-comp-row{display:flex;align-items:center;gap:.9rem;padding:.95rem 0;border-bottom:1px solid rgb(220 235 230 / .08)}
 .pr-comp-row b{font-weight:500;font-size:.95rem}
-.pr-comp-row em{margin-left:auto;font-style:normal;font-size:.78rem}
-.pr-comp-row em.ok{color:#7ff0cb}
-.pr-comp-row em.warn{color:#f7bd5a}
-.pr-tick{width:1.5rem;height:1.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.pr-tick.ok{background:rgba(24,203,150,.18);color:#7ff0cb}
-.pr-tick.warn{background:rgba(245,165,36,.16)}
-.pr-tick.warn i{width:7px;height:7px;border-radius:50%;background:#f5a524;animation:prGap 1.8s ease-in-out infinite}
+.pr-comp-row em{margin-left:auto;font-style:normal;font-family:var(--font-mono),monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}
+.pr-comp-row em.ok{color:var(--color-em)}
+.pr-comp-row em.warn{color:var(--color-paper)}
+.pr-tick{width:1.5rem;height:1.5rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pr-tick.ok{background:rgb(24 203 150 / .16);color:var(--color-em)}
+.pr-tick.warn{border:1px solid rgb(220 235 230 / .35)}
+.pr-tick.warn i{width:7px;height:7px;background:var(--color-paper);animation:prGap 1.8s ease-in-out infinite}
 
-.pr-bars{display:flex;align-items:flex-end;gap:.7rem;height:12.5rem;padding:0 .25rem;border-bottom:1px solid rgba(255,255,255,.1)}
-.pr-bars i{flex:1;display:block;border-radius:.45rem .45rem 0 0;background:linear-gradient(to top,rgba(24,203,150,.25),var(--accent))}
+.pr-bars{display:flex;align-items:flex-end;gap:.6rem;height:12.5rem;padding:0 .25rem;border-bottom:1px solid rgb(220 235 230 / .12)}
+.pr-bars i{flex:1;display:block;background:linear-gradient(to top,var(--color-pine),var(--color-em))}
 
 .pr-chat{display:flex;flex-direction:column;gap:1rem;padding-top:.5rem}
-.pr-bub{max-width:82%;padding:.8rem 1.1rem;border-radius:1.1rem;font-size:.92rem;line-height:1.5}
-.pr-bub.me{align-self:flex-end;background:rgba(255,255,255,.08);border-bottom-right-radius:.3rem}
-.pr-bub.ai{background:rgba(24,203,150,.14);border:1px solid rgba(24,203,150,.35);border-bottom-left-radius:.3rem}
+.pr-bub{max-width:82%;padding:.8rem 1.1rem;font-size:.92rem;line-height:1.5}
+.pr-bub.me{align-self:flex-end;background:rgb(220 235 230 / .08);border:1px solid rgb(220 235 230 / .1)}
+.pr-bub.ai{background:rgb(24 203 150 / .12);border:1px solid rgb(24 203 150 / .35);border-left:2px solid var(--color-em)}
 .pr-chat-slot{display:grid}
 .pr-chat-slot>*{grid-area:1/1}
-.pr-typing{align-self:start;display:flex;gap:.3rem;padding:.9rem 1.1rem;width:fit-content;border-radius:1.1rem;background:rgba(24,203,150,.1)}
-.pr-typing i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:prBounce 1s ease-in-out infinite}
+.pr-typing{align-self:start;display:flex;gap:.3rem;padding:.9rem 1.1rem;width:fit-content;background:rgb(24 203 150 / .1)}
+.pr-typing i{width:6px;height:6px;background:var(--color-em);animation:prBounce 1s ease-in-out infinite}
 .pr-typing i:nth-child(2){animation-delay:.15s}
 .pr-typing i:nth-child(3){animation-delay:.3s}
 @keyframes prBounce{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
 
-.pr-more{position:relative;margin-top:2.25rem;font-size:.9rem}
-.pr-more a{color:var(--accent);text-decoration:none;font-family:var(--font-display);font-weight:600}
-.pr-more a:hover{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){
+  .pr-rings span,.pr-float,.pr-floater,.pr-node-ping,.pr-ring,.pr-cell.t3,.pr-tick.warn i,.pr-typing i{animation:none!important}
+  .pr-tab-fill.run{animation:none;transform:scaleX(1)}
+}
 `;

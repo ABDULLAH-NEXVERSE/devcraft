@@ -21,7 +21,7 @@ export const careerPerks: CareerPerk[] = [
   {
     title: "Craft Digital Excellence Beyond Boundaries",
     description:
-      "Join a culture where innovation isn't just a service—it's our defining passion. Push technological possibilities from Sheffield Epic House to global edge nodes.",
+      "Join a culture where innovation isn't just a service—it's our defining passion. Push technological possibilities from our UK studio to global edge nodes.",
     icon: "Sparkles",
   },
   {
@@ -79,7 +79,7 @@ export const careersData: JobPosition[] = [
     id: "senior-nextjs-architect",
     title: "Staff Next.js & Full-Stack Platform Architect",
     department: "Platform Engineering",
-    location: "Sheffield / Remote (UK & Europe)",
+    location: "UK / Remote (UK & Europe)",
     type: "Full-Time",
     experience: "6+ Years Full-Stack",
     summary:

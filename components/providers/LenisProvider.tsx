@@ -5,8 +5,10 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// Global context to share the Lenis instance
-const LenisContext = createContext<{ lenis: Lenis | null }>({ lenis: null });
+// Global context sharing the Lenis instance. `lenis` is a live getter: read it
+// when you need it (e.g. in a click handler), don't destructure it during render.
+type LenisApi = { readonly lenis: Lenis | null };
+const LenisContext = createContext<LenisApi>({ lenis: null });
 
 export function useLenis() {
   return useContext(LenisContext);
@@ -16,7 +18,7 @@ export const LenisProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const lenisRef = useRef<Lenis | null>(null);
-  const [lenis, setLenis] = React.useState<Lenis | null>(null);
+  const api = React.useMemo<LenisApi>(() => ({ get lenis() { return lenisRef.current; } }), []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -33,7 +35,6 @@ export const LenisProvider: React.FC<{ children: React.ReactNode }> = ({
     });
 
     lenisRef.current = lenisInstance;
-    setLenis(lenisInstance);
 
     // Synchronize Lenis scroll with GSAP ScrollTrigger
     lenisInstance.on("scroll", ScrollTrigger.update);
@@ -53,7 +54,7 @@ export const LenisProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   return (
-    <LenisContext.Provider value={{ lenis }}>
+    <LenisContext.Provider value={api}>
       {children}
     </LenisContext.Provider>
   );

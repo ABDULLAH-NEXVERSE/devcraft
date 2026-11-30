@@ -1,17 +1,14 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useId, useState, type ReactNode, type SyntheticEvent } from "react";
+import { useState, type ReactNode, type SyntheticEvent } from "react";
 import Link from "next/link";
-import { Bricolage_Grotesque, IBM_Plex_Sans } from "next/font/google";
 import { MotionConfig, motion, useScroll, useSpring } from "framer-motion";
 
 /* ------------------------------------------------------------------ */
 /*  DevCraft shared kit — used by every marketing page                 */
 /* ------------------------------------------------------------------ */
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-display", display: "swap" });
-const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--f-body", display: "swap" });
 
 export const CONTACT_EMAIL = "contact@nexverse.co.uk"; // same address as the home page — confirm before launch
 export const mailto = (subject: string) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;
@@ -92,60 +89,20 @@ function SiteFooter() {
         <footer className="dc-footer">
             <div className="dc-footer-in">
                 <span className="dc-footer-brand">DevCraft</span>
-                <span className="dc-footer-copy">&copy; {new Date().getFullYear()} DevCraft. Sheffield, UK &amp; Lahore, Pakistan.</span>
+                <span className="dc-footer-copy">&copy; {new Date().getFullYear()} DevCraft. UK &amp; Pakistan.</span>
             </div>
         </footer>
     );
 }
 
-/* Angled glowing divider between sections. `from` = colour above, `to` = colour below */
-export function Slab({ from, to, light = false }: { from: string; to: string; light?: boolean }) {
-    const uid = useId().replace(/:/g, "");
-    const lipL = light ? ["#e4ede8", "#cedad3"] : ["#17263b", "#0a121d"];
-    const lipR = light ? ["#dbe5df", "#c2d0c8"] : ["#0d1724", "#04070c"];
-    return (
-        <div className="dc-slab" aria-hidden="true" style={{ background: to }}>
-            <svg viewBox="0 0 1440 240" preserveAspectRatio="none">
-                <defs>
-                    <filter id={`g${uid}`} x="-20%" y="-40%" width="140%" height="180%">
-                        <feGaussianBlur stdDeviation="8" result="b1" />
-                        <feGaussianBlur stdDeviation="3" result="b2" />
-                        <feMerge>
-                            <feMergeNode in="b1" />
-                            <feMergeNode in="b2" />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
-                    <linearGradient id={`r${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#18cb96" stopOpacity=".15" />
-                        <stop offset="50%" stopColor="#52ffcb" stopOpacity="1" />
-                        <stop offset="100%" stopColor="#18cb96" stopOpacity=".15" />
-                    </linearGradient>
-                    <linearGradient id={`ll${uid}`} x1="0%" y1="0%" x2="70%" y2="100%">
-                        <stop offset="0%" stopColor={lipL[0]} />
-                        <stop offset="100%" stopColor={lipL[1]} />
-                    </linearGradient>
-                    <linearGradient id={`lr${uid}`} x1="30%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor={lipR[0]} />
-                        <stop offset="100%" stopColor={lipR[1]} />
-                    </linearGradient>
-                    <linearGradient id={`s${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="rgba(0,0,0,.35)" />
-                        <stop offset="45%" stopColor="rgba(0,0,0,.14)" />
-                        <stop offset="100%" stopColor="transparent" />
-                    </linearGradient>
-                </defs>
-                <path d="M0 0 L1440 0 L1440 75 L520 195 L0 45 Z" fill={from} />
-                <path d="M0 70 L520 220 L1440 100 L1440 240 L0 240 Z" fill={to} />
-                <path d="M0 70 L520 220 L1440 100 L1440 135 L520 240 L0 100 Z" fill={`url(#s${uid})`} />
-                <path d="M0 45 L520 195 L520 220 L0 70 Z" fill={`url(#ll${uid})`} />
-                <path d="M520 195 L1440 75 L1440 100 L520 220 Z" fill={`url(#lr${uid})`} />
-                <path d="M0 45 L520 195 L1440 75" fill="none" stroke="#18cb96" strokeWidth="6" strokeOpacity=".45" filter={`url(#g${uid})`} vectorEffect="non-scaling-stroke" />
-                <path d="M0 45 L520 195 L1440 75" fill="none" stroke={`url(#r${uid})`} strokeWidth="1.75" strokeOpacity=".85" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            </svg>
-            <span className="dc-slab-dot" />
-        </div>
-    );
+/**
+ * @deprecated The angled glowing divider belonged to the old dark theme.
+ * Sections now meet on clean edges (see components/ds). Kept as a no-op so
+ * un-migrated callers still compile; remove usages when touching a page.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function Slab(_props: { from: string; to: string; light?: boolean }) {
+    return null;
 }
 
 /* Closing call-to-action band */
@@ -174,7 +131,7 @@ export function ContactBand({ title, text, subject, extra }: { title: string; te
 export function DcShell({ active, children }: { active: string; children: ReactNode }) {
     return (
         <MotionConfig reducedMotion="user">
-            <div className={`dc ${display.variable} ${body.variable}`}>
+            <div className="dc">
                 <style>{BASE_CSS}</style>
                 <div className="dc-noise" aria-hidden="true" />
                 <ScrollBar />
@@ -190,9 +147,8 @@ export function DcShell({ active, children }: { active: string; children: ReactN
 export function DcPage({ children, className = "" }: { children: ReactNode; className?: string }) {
     return (
         <MotionConfig reducedMotion="user">
-            <div className={`dc ${display.variable} ${body.variable} ${className}`}>
+            <div className={`dc ${className}`}>
                 <style>{BASE_CSS}</style>
-                <div className="dc-noise" aria-hidden="true" />
                 {children}
             </div>
         </MotionConfig>
@@ -201,51 +157,53 @@ export function DcPage({ children, className = "" }: { children: ReactNode; clas
 
 const BASE_CSS = `
 html{scroll-behavior:smooth}
-body{background:#0A0E17}
-.dc{--bg:#0A0E17;--surface:#F3EFE7;--ink:#ECEEF5;--ink-soft:#8B90A6;--ink-dark:#191510;--muted-dark:#6B6558;--accent:#18cb96;--accent-2:#5B8DEF;--line:rgba(255,255,255,.09);
-  --font-display:var(--f-display),system-ui,sans-serif;--font-body:var(--f-body),system-ui,sans-serif;
+.dc{--bg:#dcebe6;--surface:#dcebe6;--ink:#050a09;--ink-soft:#27524b;--ink-dark:#050a09;--muted-dark:#27524b;--accent:#18cb96;--accent-2:#17322e;--line:rgb(23 50 46 / .16);
+  --font-body:var(--font-sans),system-ui,sans-serif;
   background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.65;overflow-x:clip;min-height:100vh}
 .dc *,.dc *::before,.dc *::after{box-sizing:border-box;margin:0;padding:0}
 .dc a{color:inherit}
 .dc ul,.dc ol{list-style:none}
-.dc ::selection{background:#18cb96;color:#07070a}
+.dc ::selection{background:#18cb96;color:#050a09}
 .dc-wrap{max-width:80rem;margin:0 auto}
 .dc-center{text-align:center}
 
 .dc-noise{pointer-events:none;position:fixed;inset:0;z-index:40;opacity:.03;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .dc-progress{position:fixed;top:0;left:0;right:0;height:2px;transform-origin:0 50%;background:linear-gradient(90deg,var(--accent),var(--accent-2));z-index:100}
+/* Tones for page sections (match components/ds): */
+.dc .dc-deep{background:#17322e;color:#dcebe6;--ink:#dcebe6;--ink-soft:#8fb8ae;--line:rgb(220 235 230 / .12);--bg:#17322e}
+.dc .dc-deep .dc-overline{color:#8fb8ae}
+.dc .dc-mint{background:#dcebe6}
 
 .dc-nav-wrap{position:fixed;top:1rem;left:0;right:0;z-index:50;display:flex;justify-content:center;padding:0 1.5rem;pointer-events:none}
-.dc-nav{pointer-events:auto;width:100%;max-width:80rem;background:rgba(7,7,10,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.09);border-radius:9999px;padding:.625rem 1.5rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.dc-nav{pointer-events:auto;width:100%;max-width:80rem;background:rgb(5 10 9 / .85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgb(220 235 230 / .12);border-radius:9999px;padding:.625rem 1.5rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 32px rgb(5 10 9 / .5)}
 .dc-logo{font-family:var(--font-display);font-weight:800;font-size:1.25rem;color:var(--ink);text-decoration:none;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem}
 .dc-logo img{height:2rem;width:auto}
 .dc-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
 .dc-links{display:flex;align-items:center;gap:.125rem}
 .dc-links a{color:var(--ink-soft);text-decoration:none;font-size:.875rem;font-weight:500;padding:.4rem .85rem;border-radius:9999px;transition:color .2s,background .2s;display:inline-block}
-.dc-links a:hover,.dc-links a.is-active{color:var(--ink);background:rgba(255,255,255,.06)}
-.dc-links a.dc-cta{background:var(--accent);color:#06120E;font-weight:600;transition:transform .2s,box-shadow .2s}
-.dc-links a.dc-cta:hover{transform:scale(1.03);box-shadow:0 0 24px rgba(24,203,150,.35)}
+.dc-links a:hover,.dc-links a.is-active{color:var(--ink);background:rgb(220 235 230 / .08)}
+.dc-links a.dc-cta{background:var(--accent);color:#050a09;font-weight:600;transition:transform .2s,box-shadow .2s}
+.dc-links a.dc-cta:hover{transform:scale(1.03);box-shadow:none}
 @media(max-width:768px){.dc-link-li{display:none}}
 
-.dc-overline{display:inline-block;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
-.dc-h2{font-family:var(--font-display);font-size:clamp(2rem,4vw,3rem);font-weight:600;line-height:1.15;margin-top:.75rem}
+.dc-overline{display:inline-block;font-family:var(--font-mono),monospace;font-size:.7rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#27524b}
+.dc-overline::before{content:"[ ";color:#18cb96}.dc-overline::after{content:" ]";color:#18cb96}
+.dc-h2{font-family:var(--font-display);font-size:clamp(2.1rem,4.4vw,3.6rem);font-weight:600;line-height:1.08;letter-spacing:-.03em;margin-top:.75rem}
+.dc-h2 em{font-style:normal;background:linear-gradient(#18cb96,#18cb96) 0 85%/100% 40% no-repeat;color:#050a09}
 .dc-p{margin-top:1rem;max-width:40rem;font-size:1rem;color:var(--ink-soft);line-height:1.65}
 .dc-p-center{margin-left:auto;margin-right:auto}
 .dc-mono{font-family:monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
-.dc-accent{background:linear-gradient(90deg,#18cb96,#52ffcb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dc-accent{background:linear-gradient(#18cb96,#18cb96) 0 85%/100% 40% no-repeat;color:#050a09}
 .dc-cta-row{margin-top:2.5rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
 .dc-cta-center{justify-content:center}
-.dc-btn-primary{border-radius:9999px;background:var(--accent);padding:.75rem 1.5rem;font-size:.875rem;font-weight:600;color:#06120E;text-decoration:none;transition:transform .2s,box-shadow .2s;display:inline-block;border:0;cursor:pointer;font-family:inherit}
-.dc-btn-primary:hover{transform:scale(1.03);box-shadow:0 0 28px rgba(24,203,150,.35)}
-.dc-btn-outline{border-radius:9999px;border:1px solid var(--line);padding:.75rem 1.5rem;font-size:.875rem;font-weight:500;color:var(--ink);text-decoration:none;transition:border-color .2s,color .2s;display:inline-block;background:none;cursor:pointer;font-family:inherit}
-.dc-btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.dc-btn-primary{border-radius:2px;background:#050a09;padding:.9rem 1.6rem;font-size:.875rem;font-weight:600;color:#dcebe6;text-decoration:none;transition:transform .2s,box-shadow .2s;display:inline-block;border:0;cursor:pointer;font-family:inherit}
+.dc-btn-primary:hover{background:#18cb96;color:#050a09}
+.dc-btn-outline{border-radius:2px;border:1px solid var(--line);padding:.75rem 1.5rem;font-size:.875rem;font-weight:500;color:var(--ink);text-decoration:none;transition:border-color .2s,color .2s;display:inline-block;background:none;cursor:pointer;font-family:inherit}
+.dc-btn-outline:hover{border-color:var(--ink);background:#050a09;color:#dcebe6}
 
-.dc-slab{position:relative;width:100%;overflow:hidden;height:clamp(90px,12vw,210px);display:block;margin:-1px 0;pointer-events:none;user-select:none;z-index:20}
-.dc-slab svg{width:100%;height:100%;display:block}
-.dc-slab-dot{position:absolute;left:36.11%;top:81.25%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(82,255,203,.8) 25%,rgba(24,203,150,.35) 60%,transparent 100%);opacity:.9}
 
-.dc-contact{position:relative;overflow:hidden;padding:6rem 1.5rem 9rem;text-align:center;background:var(--bg)}
+.dc-contact{position:relative;overflow:hidden;padding:6rem 1.5rem 9rem;text-align:center;background:linear-gradient(160deg,#27524b 0%,#17322e 45%,#0a1412 100%);color:#dcebe6;--ink:#dcebe6;--ink-soft:#8fb8ae;--line:rgb(220 235 230 / .12)}
 .dc-contact-grid{pointer-events:none;position:absolute;inset:0;opacity:.06;background-image:linear-gradient(var(--accent) 1px,transparent 1px),linear-gradient(90deg,var(--accent) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 60% 60% at 50% 50%,#000,transparent);mask-image:radial-gradient(ellipse 60% 60% at 50% 50%,#000,transparent)}
 .dc-contact-h2{position:relative;font-family:var(--font-display);font-size:clamp(2.5rem,5vw,4rem);font-weight:600;line-height:1.1;max-width:40rem;margin:0 auto}
 .dc-contact-p{position:relative;margin:1.25rem auto 0;max-width:30rem;font-size:.9375rem;color:var(--ink-soft)}

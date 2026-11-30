@@ -50,7 +50,7 @@ export const productsData: ProductDetail[] = [
       "CRM",
       "GPS Time & Attendance",
     ],
-    mockupImage: "/assets/prorota1.png",
+    mockupImage: "/images/products/prorota.webp",
     dashboardImage: "/assets/prorota2.png",
     features: [
       {
@@ -102,8 +102,8 @@ export const productsData: ProductDetail[] = [
       "Bilingual (FR/AR)",
       "Instant Dispatch",
     ],
-    mockupImage: "/assets/nexeat.png",
-    dashboardImage: "/assets/nexeat.png",
+    mockupImage: "/images/products/nexeats.webp",
+    dashboardImage: "/images/products/nexeats.webp",
     features: [
       {
         title: "Bilingual Mobile Ordering",
@@ -205,8 +205,8 @@ export const productsData: ProductDetail[] = [
       "Order Tracking",
       "Invoicing",
     ],
-    mockupImage: "/assets/odlings.png",
-    dashboardImage: "/assets/odlings.png",
+    mockupImage: "/images/products/odlings.webp",
+    dashboardImage: "/images/products/odlings.webp",
     features: [
       {
         title: "Digital Trade Catalogue",
@@ -256,8 +256,8 @@ export const productsData: ProductDetail[] = [
       "Compliance Vetting",
       "Certifications",
     ],
-    mockupImage: "/assets/gta1.png",
-    dashboardImage: "/assets/gta1.png",
+    mockupImage: "/images/products/glasgow-training-academy.webp",
+    dashboardImage: "/images/products/glasgow-training-academy.webp",
     features: [
       {
         title: "Course & Timetable Administration",

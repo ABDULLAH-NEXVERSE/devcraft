@@ -1,150 +1,69 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Code2,
-  Smartphone,
-  Boxes,
-  ShoppingCart,
-  PenTool,
-  BrainCircuit,
-  LifeBuoy,
-} from "lucide-react";
-import { BrandImage, FadeInWhenVisible } from "@/components/ui/BrandImage";
+import React from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { servicesData } from "@/data/servicesData";
+import { Heading, Index, Lead } from "@/components/ds";
+import { GsapReveal } from "@/components/motion/GsapReveal";
+import { voxelHover, type Formation } from "@/components/three";
 
-const services = [
-  {
-    name: "Web Development",
-    copy: "Marketing sites, web apps and portals on WordPress, Laravel, Next.js and React.",
-    icon: Code2,
-    img: "/assets/webdevelopment.png",
-  },
-  {
-    name: "Mobile App Development",
-    copy: "Native Kotlin and cross-platform Flutter apps engineered for high performance.",
-    icon: Smartphone,
-    img: "/assets/mobiledevelopment.png",
-  },
-  {
-    name: "Custom Software",
-    copy: "Bespoke backend systems and internal tools built around how your organization operates.",
-    icon: Boxes,
-    img: "/assets/procurement.png",
-  },
-  {
-    name: "E-commerce",
-    copy: "Storefronts and marketplaces that handle real transaction volume with zero checkout friction.",
-    icon: ShoppingCart,
-    img: "/assets/e-commerce.png",
-  },
-  {
-    name: "UI/UX Design",
-    copy: "Research and high-fidelity design, handed off design-system-ready with pixel perfection.",
-    icon: PenTool,
-    img: "/assets/UIandUX.png",
-  },
-  {
-    name: "AI & ML Solutions",
-    copy: "Applied AI — recommendation engines, automated workflows, and conversational assistants.",
-    icon: BrainCircuit,
-    img: "/assets/AIandML.png",
-  },
-  {
-    name: "Maintenance & Support",
-    copy: "Continuous monitoring, security patching and 24/7 issue response across Sheffield and Lahore.",
-    icon: LifeBuoy,
-    img: "/assets/maintenanceAndSupport.png",
-  },
-];
+// What the voxels rebuild into while a service row is hovered.
+const SHAPE: Record<string, Formation> = {
+  "web-development": "browser",
+  "mobile-app-development": "phone",
+  "custom-software-development": "layers",
+  "ecommerce-development": "grid",
+  "ui-ux-design": "layers",
+  "ai-ml-solutions": "scatter",
+  "maintenance-support": "ring",
+};
 
 export const WhatWeDoSection: React.FC = () => {
-  const [activeService, setActiveService] = useState(0);
-
   return (
-    <section
-      className="px-6 py-28 md:py-36"
-      style={{ backgroundColor: "#ffffff", color: "#0f1117" }}
-    >
-      <div className="mx-auto max-w-7xl">
-        <FadeInWhenVisible>
-          <h2
-            className="max-w-xl font-[var(--font-display)] text-4xl font-semibold leading-tight md:text-5xl"
-            style={{ color: "#0f1117" }}
-          >
-            One partner for the whole build.
-          </h2>
-        </FadeInWhenVisible>
-
-        <div className="mt-20 grid gap-14 md:grid-cols-[1.3fr_1fr]">
-          <div onMouseLeave={() => setActiveService(0)}>
-            {services.map((s, i) => {
-              const Icon = s.icon;
-              const active = activeService === i;
-              return (
-                <motion.div
-                  key={s.name}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.05 }}
-                  onMouseEnter={() => setActiveService(i)}
-                  className={`group flex cursor-pointer items-center gap-5 py-7 transition-colors border-t ${
-                    i === services.length - 1 ? "border-b" : ""
-                  }`}
-                  style={{ borderColor: "rgba(0,0,0,0.1)" }}
-                >
-                  <Icon
-                    className={`h-5 w-5 shrink-0 transition-colors ${
-                      active ? "text-[var(--accent)]" : "text-[#b0b5c8]"
-                    }`}
-                  />
-                  <h3
-                    className={`font-[var(--font-display)] text-2xl font-medium transition-colors md:text-[1.9rem] ${
-                      active ? "text-[#0f1117]" : "text-[#9ea4ba]"
-                    }`}
-                  >
-                    {s.name}
-                  </h3>
-                </motion.div>
-              );
-            })}
+    <section data-voxel="browser" data-voxel-side="1" data-voxel-scale="0.72" className="t-paper relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div data-reveal="heading" className="lg:col-span-7">
+            <Index n="01">Services</Index>
+            <Heading className="mt-6">
+              One partner for the whole build.
+            </Heading>
           </div>
-
-          <div className="relative hidden md:block">
-            <div
-              className="sticky top-28 overflow-hidden rounded-2xl border bg-[#f7faf9]"
-              style={{ borderColor: "rgba(0,0,0,0.1)" }}
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeService}
-                  initial={{ opacity: 0, scale: 1.04 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.4 }}
-                >
-                  <BrandImage
-                    src={services[activeService].img}
-                    alt={services[activeService].name}
-                    className="h-80 w-full"
-                    tint="green"
-                    parallax={false}
-                  />
-                  <div className="p-5">
-                    <p
-                      className="text-sm leading-relaxed"
-                      style={{ color: "#5b6068" }}
-                    >
-                      {services[activeService].copy}
-                    </p>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
+          <Lead className="lg:col-span-6 lg:row-start-2">
+            Seven disciplines, one team — from the first wireframe to the 3am pager. Hover a line to see it take shape.
+          </Lead>
         </div>
-      </div>
+
+        <ul className="mt-16 border-t border-rule-strong lg:mt-24 lg:w-[66%]" onMouseLeave={() => voxelHover(null)}>
+          {servicesData.map((s, i) => (
+            <li key={s.slug} data-reveal>
+              <Link
+                href={`/services/${s.slug}`}
+                onMouseEnter={() => voxelHover(SHAPE[s.slug] ?? "browser")}
+                onFocus={() => voxelHover(SHAPE[s.slug] ?? "browser")}
+                className="wipe group grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 border-b border-rule-strong py-5 text-jet outline-none sm:grid-cols-[3.5rem_1fr_auto] sm:py-7"
+              >
+                <span className="font-mono text-xs text-char-faint transition-colors group-hover:text-jet">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span>
+                  <span className="f-semi block font-display text-xl font-semibold tracking-tight transition-transform duration-500 ease-out-expo group-hover:translate-x-2 sm:text-3xl">
+                    {s.title}
+                  </span>
+                  <span className="mt-1 block max-w-xl text-sm text-char-soft transition-colors group-hover:text-jet/80 max-sm:line-clamp-2">
+                    {s.shortDesc}
+                  </span>
+                </span>
+                <span className="flex h-10 w-10 items-center justify-center border border-rule-strong transition-all duration-500 group-hover:rotate-45 group-hover:border-jet group-hover:bg-jet group-hover:text-em sm:h-12 sm:w-12">
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </GsapReveal>
     </section>
   );
 };

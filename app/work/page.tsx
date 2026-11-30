@@ -1,852 +1,756 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 
-import React, { useState, useMemo, useRef, useEffect, type PointerEvent as ReactPointerEvent } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useSpring,
-  useTransform,
-  MotionConfig,
-} from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowUpRight, Search } from "lucide-react";
 import { portfolioData, type CaseStudyDetail } from "@/data/portfolioData";
-import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
-import { FALLBACK_IMG, onImgError } from "@/components/dc/Kit";
-import {
-  ArrowUpRight,
-  ExternalLink,
-  TrendingUp,
-  Sparkles,
-  ShieldCheck,
-  Activity,
-  Check,
-  Quote,
-  Search,
-  ArrowRight,
-  Clock,
-  Terminal,
-  Globe2,
-} from "lucide-react";
+import { Btn, Heading, Index, Lead, RegMarks, Scramble, Tag } from "@/components/ds";
+import { ShotFrame } from "@/components/ui/ShotFrame";
+import { GsapReveal } from "@/components/motion/GsapReveal";
+import { displayUrl } from "@/lib/productShots";
 
-/* ------------------------------------------------------------------ */
-/*  Scroll Progress Bar Component                                     */
-/* ------------------------------------------------------------------ */
-function ScrollProgressBar() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
-  return (
-    <motion.div
-      className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#18cb96] via-[#52ffcb] to-[#5B8DEF] origin-left z-50 pointer-events-none"
-      style={{ scaleX }}
-      aria-hidden="true"
-    />
-  );
+/*
+ * Work — "Assembled".
+ * Light/dark rhythm:
+ *   ink hero + focal switcher -> paper deep dives (signature: spec sheet locks while
+ *   the systems scroll past, each frame opening up) -> forest operational shift
+ *   -> mint production register + peek inspector -> night leadership accounts -> [footer]
+ */
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Soft cross-fade whenever `dep` changes (skips the first render and reduced motion). */
+function useSwapFade<T extends HTMLElement>(dep: unknown) {
+  const ref = useRef<T>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (!ref.current || reducedMotion()) return;
+    const tw = gsap.fromTo(ref.current, { autoAlpha: 0.15, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" });
+    return () => {
+      tw.kill();
+    };
+  }, [dep]);
+  return ref;
 }
 
 /* ------------------------------------------------------------------ */
-/*  Hero Section: The Live Production Ledger & Spatial Focal Filmstrip */
+/*  Live clock (client-only to avoid hydration mismatch)               */
+/* ------------------------------------------------------------------ */
+function useClock(tz: string) {
+  const [time, setTime] = useState<string | null>(null);
+  useEffect(() => {
+    let fmt: Intl.DateTimeFormat | null = null;
+    try {
+      fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: tz });
+    } catch {
+      fmt = null;
+    }
+    const tick = () => setTime(fmt ? fmt.format(new Date()) : tz === "Europe/London" ? "Active GMT" : "Active PKT");
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [tz]);
+  return time;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Hero: the live production ledger + focal project switcher          */
 /* ------------------------------------------------------------------ */
 function WorkHero({ projects }: { projects: CaseStudyDetail[] }) {
+  const root = useRef<HTMLElement>(null);
+  const focalList = projects.slice(0, 5);
   const [activeFocal, setActiveFocal] = useState(0);
-  const focalProject = projects[activeFocal] || projects[0];
+  const focal = focalList[activeFocal] || focalList[0];
+  const copyRef = useSwapFade<HTMLDivElement>(activeFocal);
+  const uk = useClock("Europe/London");
+  const pk = useClock("Asia/Karachi");
+
+  useIsoLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap
+          .timeline({ defaults: { ease: "expo.out" } })
+          .from("[data-h-line]", { yPercent: 105, duration: 1.2, stagger: 0.08 }, 0.15)
+          .from("[data-h-fade]", { autoAlpha: 0, y: 18, duration: 0.9, stagger: 0.07 }, 0.55)
+          .from("[data-h-focal]", { autoAlpha: 0, y: 40, duration: 1.1 }, 0.75)
+          .from("[data-h-rule]", { scaleX: 0, transformOrigin: "left", duration: 1.4 }, 0.4);
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  const specs = [
+    { k: "Systems shipped", v: pad(projects.length), note: "Enterprise systems in production", mono: false },
+    { k: "UK", v: uk ?? "--:--:--", note: "Active sprint", mono: true },
+    { k: "PK", v: pk ?? "--:--:--", note: "Continuous build", mono: true },
+  ];
 
   return (
-    <section className="relative pt-32 sm:pt-40 pb-20 px-4 sm:px-6 lg:px-8 w-full max-w-[96rem] mx-auto">
-      {/* Ambient Radial Mesh */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[360px] bg-[#18cb96]/10 blur-[160px] rounded-full pointer-events-none -z-10" />
+    <section ref={root} data-tone="ink" className="t-ink glow-depth relative overflow-hidden pt-24 lg:pt-28">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
 
-      {/* Telemetry Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6 mb-10 max-w-7xl mx-auto">
-        <div className="flex items-center gap-3">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#18cb96] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#18cb96]" />
+      <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+        {/* status strip */}
+        <div
+          data-h-fade
+          className="flex items-center justify-between gap-4 border-b border-rule-light py-4 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-soft"
+        >
+          <span className="flex items-center gap-2">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-em opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-em" />
+            </span>
+            <Scramble text="Live production ledger / UK · PK · Global" />
           </span>
-          <span className="text-xs font-mono uppercase tracking-widest text-[#18cb96] font-bold">
-            Live Production Ledger // UK &bull; PK &bull; Global
+          <span className="hidden md:inline">
+            <Scramble text={`${projects.length} systems shipped · 100% SLA production verified`} />
           </span>
         </div>
 
-        <div className="flex items-center gap-6 text-xs font-mono text-[#8B90A6]">
-          <span>{projects.length} ENTERPRISE SYSTEMS SHIPPED</span>
-          <span className="text-white/40">&bull;</span>
-          <span className="text-[#52ffcb]">100% SLA PRODUCTION VERIFIED</span>
-        </div>
-      </div>
-
-      {/* Typographic Centerpiece - Reduced to balanced, modern size */}
-      <div className="max-w-4xl mb-12 max-w-7xl mx-auto">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight font-[var(--font-display)] leading-[1.08] text-white">
-          Proof of code.{" "}
-          <span className="text-gradient-emerald">Delivered at scale.</span>
-        </h1>
-        <p className="mt-4 max-w-2xl text-sm sm:text-base text-[#A4A2B2] font-[var(--font-body)] leading-relaxed">
-          We engineer platforms that carry the daily operations of businesses — from real-time fleet delivery and AI-driven compliance vetting to multi-continent industrial trading portals.
-        </p>
-      </div>
-
-      {/* Spatial Focal Matrix - FULL WIDTH & SLIGHTLY LARGER & ROUNDED-3XL CORNERS */}
-      <div className="w-full rounded-3xl border border-white/15 bg-[#090D18]/95 p-8 sm:p-12 md:p-14 relative overflow-hidden min-h-[520px] shadow-[0_25px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl">
-        {/* Background Ghost Art with HIGH TRANSPARENCY (85-90% transparent, soft, non-clashing) */}
-        <div className="absolute right-0 top-0 bottom-0 w-full lg:w-3/5 pointer-events-none opacity-[0.12] transition-opacity duration-700 overflow-hidden">
-          <img
-            src={focalProject.heroImage}
-            alt={focalProject.title}
-            className="w-full h-full object-cover object-center filter grayscale contrast-150 scale-105"
-            onError={onImgError}
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#090D18] via-[#090D18]/80 to-transparent" />
-        </div>
-
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-          {/* Active Focal Spotlight Info */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-mono px-3 py-1 rounded-full bg-[#18cb96]/15 border border-[#18cb96]/30 text-[#18cb96] font-bold">
-                0{activeFocal + 1} // FOCAL DEPLOYMENT
-              </span>
-              <span className="text-xs font-mono text-[#8B90A6]">
-                {focalProject.category}
-              </span>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold font-[var(--font-display)] text-white leading-tight">
-              {focalProject.client}: {focalProject.title}
-            </h2>
-
-            <p className="text-sm sm:text-base text-[#D1CFDC] leading-relaxed font-[var(--font-body)] max-w-2xl">
-              {focalProject.summary}
-            </p>
-
-            {focalProject.results && focalProject.results[0] && (
-              <div className="pt-2 flex items-center gap-4">
-                <div className="text-3xl sm:text-4xl font-mono font-extrabold text-[#18cb96]">
-                  {focalProject.results[0].metric}
-                </div>
-                <div className="text-xs sm:text-sm font-mono text-[#A4A2B2]">
-                  {focalProject.results[0].label}
-                </div>
-              </div>
-            )}
-
-            <div className="pt-4 flex flex-wrap items-center gap-4">
-              <Link
-                href={`/work/${focalProject.slug}`}
-                className="btn-primary-halo px-6 py-3 rounded-full text-xs font-bold text-[#06120E] inline-flex items-center gap-2"
-              >
-                <span>Inspect Technical Architecture</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </Link>
-              {focalProject.liveUrl && (
-                <a
-                  href={focalProject.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-secondary-halo px-5 py-3 rounded-full text-xs font-mono text-white inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <span>Launch Live System</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#18cb96]" />
-                </a>
-              )}
-            </div>
-          </div>
-
-          {/* Interactive Project Coordinate Filmstrip */}
-          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-white/10 pt-6 lg:pt-0 lg:pl-10 space-y-3">
-            <div className="text-[11px] font-mono uppercase text-[#8B90A6] tracking-wider mb-2 font-bold">
-              FOCAL TRAJECTORY // HOVER OR CLICK TO SHIFT TARGET:
-            </div>
-
-            <div className="space-y-1.5">
-              {projects.slice(0, 5).map((p, idx) => {
-                const isActive = idx === activeFocal;
-                return (
-                  <button
-                    key={p.slug}
-                    onClick={() => setActiveFocal(idx)}
-                    onMouseEnter={() => setActiveFocal(idx)}
-                    className={`w-full text-left py-3 px-4 rounded-xl flex items-center justify-between transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-[#18cb96]/15 border border-[#18cb96]/40 text-white shadow-[0_0_20px_rgba(24,203,150,0.15)]"
-                        : "text-[#8B90A6] hover:text-white hover:bg-white/[0.04] border border-transparent"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-[11px] font-mono text-white/40">
-                        0{idx + 1}
-                      </span>
-                      <span className="text-sm font-bold font-[var(--font-display)]">
-                        {p.client}
-                      </span>
-                    </div>
-
-                    <span className="text-xs font-mono text-[#18cb96] font-semibold">
-                      {p.results && p.results[0] ? p.results[0].metric : p.category}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Section 1: The Asymmetric Architecture Viewport Curtain (Dark Void)*/
-/*  (Sticky architectural HUD on left, cinematic viewports on right)  */
-/* ------------------------------------------------------------------ */
-function ArchitectureViewportCurtain({ projects }: { projects: CaseStudyDetail[] }) {
-  const [focalIndex, setFocalIndex] = useState(0);
-  const featured = projects.slice(0, 4);
-
-  return (
-    <section className="py-28 px-6 max-w-7xl mx-auto border-t border-white/10">
-      <div className="mb-20">
-        <span className="text-xs font-mono uppercase tracking-widest text-[#18cb96] font-bold block mb-3">
-          01 // Architectural Deep Dives
-        </span>
-        <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[var(--font-display)] max-w-3xl leading-tight">
-          How each platform was engineered from the foundation up.
-        </h2>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-        {/* Left: Sticky Architectural Spec Sheet HUD */}
-        <div className="lg:col-span-5 sticky top-32 space-y-6 hidden lg:block">
-          <div className="rounded-3xl border border-white/15 bg-[#090D18] p-8 shadow-2xl relative overflow-hidden">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
-              <span className="text-xs font-mono text-[#8B90A6]">
-                SPEC SHEET // SYSTEM 0{focalIndex + 1} OF 0{featured.length}
-              </span>
-              <span className="text-xs font-mono text-[#18cb96] font-bold">
-                {featured[focalIndex].category}
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#52ffcb] font-bold block">
-                {featured[focalIndex].client}
-              </span>
-
-              <h3 className="text-2xl font-bold font-[var(--font-display)] text-white leading-snug">
-                {featured[focalIndex].title}
-              </h3>
-
-              <p className="text-xs sm:text-sm text-[#A4A2B2] leading-relaxed font-[var(--font-body)]">
-                {featured[focalIndex].summary}
-              </p>
-
-              {/* Challenge vs Solution Summary */}
-              <div className="pt-4 border-t border-white/10 space-y-3">
-                <div>
-                  <div className="text-[11px] font-mono text-amber-400 uppercase font-bold mb-1">
-                    Operational Bottleneck:
-                  </div>
-                  <div className="text-xs text-[#A4A2B2] line-clamp-2">
-                    {featured[focalIndex].challenge}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-[11px] font-mono text-[#18cb96] uppercase font-bold mb-1">
-                    Engineered Solution:
-                  </div>
-                  <div className="text-xs text-[#D1CFDC] line-clamp-2">
-                    {featured[focalIndex].solution}
-                  </div>
-                </div>
-              </div>
-
-              {/* Quantified Metrics */}
-              {featured[focalIndex].results && featured[focalIndex].results.length > 0 && (
-                <div className="pt-4 border-t border-white/10 grid grid-cols-2 gap-4">
-                  {featured[focalIndex].results.slice(0, 2).map((r, i) => (
-                    <div key={i}>
-                      <div className="text-2xl font-mono font-extrabold text-[#18cb96]">
-                        {r.metric}
-                      </div>
-                      <div className="text-[10px] font-mono text-[#8B90A6]">
-                        {r.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Stack Chips */}
-              <div className="pt-4 flex flex-wrap gap-1.5">
-                {featured[focalIndex].techStack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="text-[10px] font-mono px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-[#52ffcb]"
-                  >
-                    {tech}
+        {/* headline */}
+        <div className="grid gap-8 pb-14 pt-10 lg:grid-cols-12 lg:pb-20 lg:pt-16">
+          <div className="lg:col-span-8">
+            <Heading as="h1" size="hero" tone="ink">
+              {["Proof of code.", "Delivered at scale."].map((line, i) => (
+                <span key={i} className="block overflow-hidden pb-[0.06em]">
+                  <span data-h-line className="block">
+                    {line}
                   </span>
-                ))}
-              </div>
-
-              <div className="pt-6">
-                <Link
-                  href={`/work/${featured[focalIndex].slug}`}
-                  className="w-full py-3 rounded-xl bg-[#18cb96] text-[#06120E] text-xs font-mono font-bold flex items-center justify-center gap-2 hover:bg-[#52ffcb] transition-colors"
-                >
-                  <span>Read Full Technical Case Study</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Cinematic Viewport Cascade */}
-        <div className="lg:col-span-7 space-y-28">
-          {featured.map((p, idx) => (
-            <div
-              key={p.slug}
-              onMouseEnter={() => setFocalIndex(idx)}
-              className="space-y-4 group"
-            >
-              {/* Header Bar */}
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl font-extrabold font-mono text-white/30">
-                    0{idx + 1}
-                  </span>
-                  <span className="text-sm font-mono font-bold text-white uppercase tracking-wider">
-                    {p.client}
-                  </span>
-                </div>
-                <span className="text-xs font-mono text-[#18cb96]">
-                  {p.category}
                 </span>
-              </div>
+              ))}
+            </Heading>
+          </div>
+          <Lead tone="ink" className="max-w-md self-end lg:col-span-4">
+            <span data-h-fade className="block">
+              We engineer platforms that carry the daily operations of businesses — from real-time fleet delivery and
+              AI-driven compliance vetting to multi-continent industrial trading portals.
+            </span>
+          </Lead>
+        </div>
 
-              {/* Large Viewport Window with Rounded Corners */}
-              <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#070A12] shadow-2xl">
-                <div className="h-7 bg-[#0A0E18] border-b border-white/10 px-4 flex items-center justify-between text-[11px] font-mono text-[#8B90A6]">
-                  <span>DEPLOYMENT // {p.slug.toUpperCase()}</span>
-                  {p.liveUrl && (
-                    <span className="text-[#18cb96] flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#18cb96] animate-pulse" />
-                      <span>LIVE</span>
+        {/* focal spotlight */}
+        <div data-h-focal className="relative border-t border-rule-light pb-16 pt-10 lg:pb-20 lg:pt-14">
+          <span data-h-rule className="absolute -top-px left-0 h-[2px] w-1/4 bg-em" aria-hidden />
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* copy + switcher */}
+            <div className="order-2 lg:order-1 lg:col-span-5">
+              <div ref={copyRef}>
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.2em] text-paper-soft">
+                  <span className="text-em">
+                    {pad(activeFocal + 1)} / {pad(focalList.length)}
+                  </span>
+                  <span>Focal deployment</span>
+                  <span className="text-paper-faint">— {focal.category}</span>
+                </p>
+                <h2 className="f-semi mt-5 font-display text-2xl font-semibold leading-[1.1] tracking-[-0.03em] text-paper sm:text-3xl lg:text-[2.15rem]">
+                  <span className="text-em">{focal.client}:</span> {focal.title}
+                </h2>
+                <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-paper-soft">{focal.summary}</p>
+                {focal.results?.[0] && (
+                  <p className="mt-6 flex items-baseline gap-4">
+                    <span className="f-wide font-display text-4xl font-bold tracking-[-0.04em] text-paper sm:text-5xl">
+                      {focal.results[0].metric}
                     </span>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-soft">{focal.results[0].label}</span>
+                  </p>
+                )}
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Btn href={`/work/${focal.slug}`} kind="jet" tone="ink">
+                    Inspect technical architecture
+                  </Btn>
+                  {focal.liveUrl && (
+                    <Btn href={focal.liveUrl} kind="line" tone="ink" external>
+                      Launch live system
+                    </Btn>
                   )}
                 </div>
-
-                <div className="relative h-[340px] sm:h-[420px] md:h-[480px] w-full overflow-hidden">
-                  <img
-                    src={p.heroImage}
-                    alt={p.title}
-                    className="w-full h-full object-cover object-top filter grayscale-[20%] group-hover:grayscale-0 group-hover:scale-104 transition-all duration-700"
-                    onError={onImgError}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A0E17]/85 via-transparent to-transparent opacity-60" />
-                </div>
               </div>
 
-              {/* Mobile View Summary */}
-              <div className="lg:hidden space-y-3 pt-2">
-                <h4 className="text-xl font-bold font-[var(--font-display)] text-white">
-                  {p.title}
-                </h4>
-                <p className="text-xs text-[#A4A2B2] leading-relaxed">
-                  {p.summary}
-                </p>
-                <Link
-                  href={`/work/${p.slug}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono text-[#18cb96] font-bold"
-                >
-                  <span>Explore Case Study</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+              <p className="mt-12 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-faint">
+                Focal trajectory — hover or tap to shift target
+              </p>
+              <ul className="mt-3 border-t border-rule-light">
+                {focalList.map((p, idx) => {
+                  const on = idx === activeFocal;
+                  return (
+                    <li key={p.slug}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveFocal(idx)}
+                        onMouseEnter={() => setActiveFocal(idx)}
+                        onFocus={() => setActiveFocal(idx)}
+                        aria-pressed={on}
+                        className={`group relative grid w-full cursor-pointer grid-cols-[2.25rem_1fr_auto] items-center gap-3 border-b border-rule-light py-3.5 text-left transition-colors duration-300 ${
+                          on ? "text-paper" : "text-paper-soft hover:text-paper"
+                        }`}
+                      >
+                        <span
+                          className={`absolute bottom-[-1px] left-0 h-[2px] bg-em transition-all duration-500 ease-out-expo ${on ? "w-full" : "w-0"}`}
+                          aria-hidden
+                        />
+                        <span className={`font-mono text-[11px] ${on ? "text-em" : "text-paper-faint"}`}>{pad(idx + 1)}</span>
+                        <span className="f-semi truncate font-display text-base font-semibold tracking-tight">{p.client}</span>
+                        <span className={`font-mono text-[11px] ${on ? "text-em" : "text-paper-faint"}`}>
+                          {p.results?.[0] ? p.results[0].metric : p.category}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {/* framed screenshot stage */}
+            <div className="order-1 lg:order-2 lg:col-span-7 lg:pt-2">
+              <div className="relative">
+                {focalList.map((p, idx) => {
+                  const on = idx === activeFocal;
+                  return (
+                    <div
+                      key={p.slug}
+                      aria-hidden={!on}
+                      className={`transition-[opacity,transform] duration-700 ease-out-expo ${idx === 0 ? "relative" : "absolute inset-0"} ${
+                        on ? "z-10 opacity-100" : "pointer-events-none z-0 translate-y-3 opacity-0"
+                      }`}
+                    >
+                      <ShotFrame
+                        src={p.heroImage}
+                        alt={`${p.client} — ${p.title}`}
+                        url={displayUrl(p.liveUrl)}
+                        sizes="(max-width: 1024px) 100vw, 56vw"
+                        priority={idx === 0}
+                      />
+                    </div>
+                  );
+                })}
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* spec cells */}
+        <div className="grid grid-cols-2 border-t border-rule-light sm:grid-cols-3">
+          {specs.map((s, i) => (
+            <div
+              key={s.k}
+              className={`py-6 lg:py-8 ${i === 0 ? "col-span-2 border-b border-rule-light sm:col-span-1 sm:border-b-0 sm:pr-4" : ""} ${
+                i === 1 ? "pr-4 sm:border-l sm:border-rule-light sm:pl-8" : ""
+              } ${i === 2 ? "border-l border-rule-light pl-4 sm:pl-8" : ""}`}
+            >
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper-faint">{s.k}</p>
+              <p
+                className={`mt-2 text-paper ${
+                  s.mono
+                    ? "font-mono text-2xl tabular-nums tracking-tight sm:text-4xl"
+                    : "f-wide font-display text-3xl font-semibold tracking-tight sm:text-5xl"
+                }`}
+              >
+                {s.v}
+              </p>
+              <p className="mt-1 text-xs text-paper-soft sm:text-sm">{s.note}</p>
             </div>
           ))}
         </div>
       </div>
+      <div className="relative mx-auto max-w-[1400px]">
+        <RegMarks className="text-paper-faint" />
+      </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Section 2: The Shipped Register (HIGH-CONTRAST LIGHT THEME #ffffff)*/
-/*  (Clean full-bleed horizontal rows - zero cards, zero tabs)        */
+/*  01 — Architectural deep dives (signature scroll moment)            */
+/*  Spec sheet locks on the left; frames open up as they scroll past.  */
 /* ------------------------------------------------------------------ */
-function ShippedRegisterLight({ projects }: { projects: CaseStudyDetail[] }) {
+function ArchitectureDeepDives({ projects }: { projects: CaseStudyDetail[] }) {
+  const root = useRef<HTMLElement>(null);
+  const featured = projects.slice(0, 4);
+  const [focalIndex, setFocalIndex] = useState(0);
+  const f = featured[focalIndex];
+  const hudRef = useSwapFade<HTMLDivElement>(focalIndex);
+
+  useIsoLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+        const items = gsap.utils.toArray<HTMLElement>("[data-dd-item]");
+        items.forEach((item, i) => {
+          ScrollTrigger.create({
+            trigger: item,
+            start: "top 55%",
+            end: "bottom 55%",
+            onToggle: (self) => self.isActive && setFocalIndex(i),
+          });
+          const shot = item.querySelector("[data-dd-shot]");
+          if (shot) {
+            gsap.fromTo(
+              shot,
+              { clipPath: "inset(12% 9% 12% 9%)", scale: 0.92 },
+              {
+                clipPath: "inset(-12% -12% -12% -12%)",
+                scale: 1,
+                ease: "none",
+                scrollTrigger: { trigger: item, start: "top 92%", end: "top 38%", scrub: true },
+              }
+            );
+          }
+        });
+        gsap.fromTo(
+          "[data-dd-bar]",
+          { scaleX: 0 },
+          { scaleX: 1, ease: "none", scrollTrigger: { trigger: "[data-dd-cascade]", start: "top 55%", end: "bottom 55%", scrub: true } }
+        );
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={root} data-tone="paper" className="t-paper relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+        <div data-reveal="heading" className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <Index n="01">Architectural deep dives</Index>
+            <Heading className="mt-6">How each platform was engineered from the foundation up.</Heading>
+          </div>
+        </div>
+
+        <div className="mt-16 grid items-start gap-12 lg:mt-24 lg:grid-cols-12 lg:gap-12">
+          {/* sticky spec sheet */}
+          <aside className="sticky top-24 hidden self-start lg:col-span-4 lg:block">
+            <div className="relative border border-rule-strong bg-paper p-6">
+              <RegMarks className="text-char-faint" />
+              <div className="flex items-center justify-between gap-4 font-mono text-[10.5px] uppercase tracking-[0.18em] text-char-soft">
+                <span>
+                  Spec sheet — <span className="text-ink">{pad(focalIndex + 1)}</span> / {pad(featured.length)}
+                </span>
+                <span className="truncate text-pine">{f.category}</span>
+              </div>
+              <div className="mt-3 h-px bg-rule">
+                <div data-dd-bar className="h-[2px] origin-left bg-em" style={{ transform: `scaleX(${(focalIndex + 1) / featured.length})` }} />
+              </div>
+
+              <div ref={hudRef} className="mt-6">
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-pine">{f.client}</p>
+                <h3 className="f-semi mt-2 font-display text-xl font-semibold leading-snug tracking-tight text-ink">{f.title}</h3>
+                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-char-soft [@media(max-height:820px)]:hidden">{f.summary}</p>
+
+                <dl className="mt-5 space-y-4 border-t border-rule pt-5 [@media(max-height:960px)]:hidden">
+                  <div>
+                    <dt className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-char-faint">Operational bottleneck</dt>
+                    <dd className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-char-soft">{f.challenge}</dd>
+                  </div>
+                  <div>
+                    <dt className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-pine">
+                      <span className="h-1.5 w-1.5 bg-em" aria-hidden />
+                      Engineered solution
+                    </dt>
+                    <dd className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-char">{f.solution}</dd>
+                  </div>
+                </dl>
+
+                {f.results?.length > 0 && (
+                  <div className="mt-5 grid grid-cols-2 gap-4 border-t border-rule pt-5">
+                    {f.results.slice(0, 2).map((r) => (
+                      <div key={r.label}>
+                        <p className="f-wide font-display text-2xl font-bold tracking-[-0.04em] text-ink">{r.metric}</p>
+                        <p className="mt-1 font-mono text-[10px] uppercase leading-snug tracking-[0.12em] text-char-soft">{r.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {f.techStack.map((t) => (
+                    <Tag key={t}>{t}</Tag>
+                  ))}
+                </div>
+
+                <div className="mt-6">
+                  <Btn href={`/work/${f.slug}`} kind="jet" className="w-full justify-between">
+                    Read full technical case study
+                  </Btn>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          {/* cascade */}
+          <div data-dd-cascade className="space-y-20 lg:col-span-7 lg:col-start-6 lg:space-y-36">
+            {featured.map((p, idx) => {
+              const on = idx === focalIndex;
+              return (
+                <article key={p.slug} data-dd-item onMouseEnter={() => setFocalIndex(idx)}>
+                  <div className="flex items-end justify-between gap-4 border-b border-rule-strong pb-4">
+                    <div className="flex items-end gap-4">
+                      <span
+                        className={`f-wide font-display text-5xl font-bold leading-[0.8] tracking-[-0.05em] transition-colors duration-500 sm:text-6xl ${
+                          on ? "text-ink" : "num-outline text-char-faint"
+                        }`}
+                      >
+                        {pad(idx + 1)}
+                      </span>
+                      <span className="pb-0.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink">{p.client}</span>
+                    </div>
+                    <span className="hidden pb-0.5 font-mono text-[11px] uppercase tracking-[0.16em] text-char-soft sm:block">{p.category}</span>
+                  </div>
+
+                  <div data-dd-shot className="mt-6 will-change-[clip-path,transform]">
+                    <ShotFrame
+                      src={p.heroImage}
+                      alt={p.title}
+                      url={displayUrl(p.liveUrl)}
+                      tone="light"
+                      sizes="(max-width: 1024px) 100vw, 56vw"
+                    />
+                  </div>
+
+                  {/* mobile / tablet summary */}
+                  <div className="pt-6 lg:hidden">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-char-soft sm:hidden">{p.category}</p>
+                    <h4 className="f-semi mt-2 font-display text-xl font-semibold leading-snug tracking-tight text-ink">{p.title}</h4>
+                    <p className="mt-2 text-sm leading-relaxed text-char-soft">{p.summary}</p>
+                    <div className="mt-4">
+                      <Btn href={`/work/${p.slug}`} kind="text">
+                        Explore case study
+                      </Btn>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </GsapReveal>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  02 — The operational transformation                                */
+/* ------------------------------------------------------------------ */
+const comparisons = [
+  {
+    client: "ProRota",
+    domain: "Workforce & Compliance",
+    legacyTitle: "14-Day Paper Vetting & Spreadsheets",
+    legacyDetails:
+      "Candidate onboarding stalled in multi-week email threads; manual SIA licence monitoring exposed operations to compliance fines; unverified paper timesheets created billing disputes.",
+    solutionTitle: "Automated Multi-Tenant Compliance Suite",
+    solutionDetails:
+      "A proprietary constraint solver schedules 99.4% of shifts automatically; native iOS and Android apps enforce biometric GPS geofenced check-ins; vetting cycle slashed from 14 days to under 3 days.",
+    metric: "99.4%",
+    metricLabel: "Automated Allocation",
+  },
+  {
+    client: "NexEats & NexRider",
+    domain: "Food Delivery & Fleet",
+    legacyTitle: "High-Concurrency Dispatch Latency",
+    legacyDetails:
+      "Orders delayed during dinner peaks by manual telephone dispatch; zero real-time telemetry left diners guessing with >45min delivery windows; single-language interface alienated Algerian markets.",
+    solutionTitle: "Sub-Second Fleet Mesh & Dual RTL/LTR",
+    solutionDetails:
+      "Sub-18 minute end-to-end dispatch latency powered by low-latency WebSocket event streams; native companion rider apps with turn-by-turn routing; dual-engine RTL/LTR localized architecture.",
+    metric: "<18min",
+    metricLabel: "Dispatch Latency",
+  },
+  {
+    client: "Duralean UK",
+    domain: "Industrial Sourcing",
+    legacyTitle: "17+ Product Sectors Locked in Offline PDFs",
+    legacyDetails:
+      "Complex industrial categories (from ATEX explosion-proof systems to specialized materials) trapped in unstructured documents, causing slow multi-week procurement response times.",
+    solutionTitle: "Structured Multi-Sector Engineering Hub",
+    solutionDetails:
+      "Instantaneous technical datasheet and compliance certificate download portal with direct procurement routing and WhatsApp enterprise telemetry.",
+    metric: "17+",
+    metricLabel: "Procured Categories",
+  },
+];
+
+function OperationalShift() {
+  return (
+    <section data-tone="forest" className="t-forest relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+        <div data-reveal="heading" className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <Index n="02" tone="forest">
+              The operational transformation
+            </Index>
+            <Heading tone="forest" className="mt-6">
+              How code eliminates business friction.
+            </Heading>
+          </div>
+          <Lead tone="forest" className="self-end lg:col-span-4 lg:col-start-9">
+            The proof of software is not the aesthetic alone — it is the measurable collapse of operational latency, human
+            error, and regulatory liability.
+          </Lead>
+        </div>
+
+        <div className="mt-16 border-b border-rule-light lg:mt-24">
+          {comparisons.map((c, i) => (
+            <div key={c.client} data-reveal className="grid gap-8 border-t border-rule-light py-12 lg:grid-cols-12 lg:gap-10 lg:py-16">
+              <div className="lg:col-span-3">
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-paper-soft">
+                  <span className="text-em">{pad(i + 1)}</span> — {c.domain}
+                </p>
+                <h3 className="f-semi mt-3 font-display text-2xl font-semibold tracking-tight text-paper">{c.client}</h3>
+                <p className="f-wide mt-6 font-display text-5xl font-bold leading-none tracking-[-0.05em] text-em sm:text-6xl">{c.metric}</p>
+                <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.16em] text-paper-soft">{c.metricLabel}</p>
+              </div>
+
+              <div className="border-l border-rule-light pl-5 sm:pl-6 lg:col-span-4">
+                <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-faint">Legacy bottleneck</p>
+                <h4 className="mt-3 text-base font-semibold text-paper-soft">{c.legacyTitle}</h4>
+                <p className="mt-2 text-sm leading-relaxed text-paper-soft/80">{c.legacyDetails}</p>
+              </div>
+
+              <div className="border-l-2 border-em pl-5 sm:pl-6 lg:col-span-5">
+                <p className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.2em] text-em">
+                  <span className="h-1.5 w-1.5 bg-em" aria-hidden />
+                  DevCraft architecture
+                </p>
+                <h4 className="mt-3 text-base font-semibold text-paper">{c.solutionTitle}</h4>
+                <p className="mt-2 text-sm leading-relaxed text-paper">{c.solutionDetails}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </GsapReveal>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  03 — The production register: index + sticky peek inspector        */
+/* ------------------------------------------------------------------ */
+function ProductionRegister({ projects }: { projects: CaseStudyDetail[] }) {
   const [search, setSearch] = useState("");
   const [hoveredProject, setHoveredProject] = useState<CaseStudyDetail | null>(null);
 
   const filtered = useMemo(() => {
-    return projects.filter((p) => {
-      const q = search.trim().toLowerCase();
-      if (!q) return true;
-      return (
+    const q = search.trim().toLowerCase();
+    if (!q) return projects;
+    return projects.filter(
+      (p) =>
         p.title.toLowerCase().includes(q) ||
         p.client.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
         p.techStack.some((t) => t.toLowerCase().includes(q))
-      );
-    });
+    );
   }, [projects, search]);
 
   const activePreview = hoveredProject || filtered[0] || projects[0];
+  const peekRef = useSwapFade<HTMLDivElement>(activePreview.slug);
 
   return (
-    <section className="bg-[#ffffff] text-[#0f1117] py-28 md:py-36 border-t border-black/10">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-          <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-[#10946d] font-bold block mb-2">
-              02 // The Production Register
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold font-[var(--font-display)] text-[#0f1117] tracking-tight">
+    <section data-tone="mint" className="t-mint relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+        <div data-reveal="heading" className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <Index n="03" tone="mint">
+              The production register
+            </Index>
+            <Heading tone="mint" className="mt-6">
               Every verified system shipped to date.
-            </h2>
+            </Heading>
           </div>
-
-          <div className="relative max-w-xs w-full">
-            <Search className="w-4 h-4 text-[#8B90A6] absolute left-3 top-1/2 -translate-y-1/2" />
+          <label className="relative block lg:col-span-4">
+            <span className="sr-only">Search projects</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-char-soft" aria-hidden />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by client, stack, domain..."
-              className="w-full pl-9 pr-3 py-2 text-xs font-mono bg-black/[0.04] border border-black/15 text-[#0f1117] placeholder-[#8B90A6] focus:outline-none focus:border-[#10946d]"
+              className="w-full border border-rule-strong bg-paper/60 py-3 pl-10 pr-3 font-mono text-xs text-ink placeholder:text-char-faint focus:border-ink focus:outline-none focus:ring-2 focus:ring-em/60"
             />
-          </div>
+          </label>
         </div>
 
-        {/* Full-Bleed Architectural Slit-Scan Rows */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start border-t border-black/15">
-          {/* Main Table Column */}
-          <div className="lg:col-span-8 divide-y divide-black/10">
+        <div className="mt-14 grid items-start gap-12 border-t border-rule-strong lg:mt-20 lg:grid-cols-12">
+          <ul className="lg:col-span-8" onMouseLeave={() => setHoveredProject(null)}>
             {filtered.map((p, idx) => (
-              <Link
-                key={p.slug}
-                href={`/work/${p.slug}`}
-                onMouseEnter={() => setHoveredProject(p)}
-                className="group py-6 block hover:bg-black/[0.02] transition-colors -mx-4 px-4"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1 max-w-xl">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs font-mono text-[#8B90A6]">
-                        0{idx + 1}
-                      </span>
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#10946d]">
-                        {p.client}
-                      </span>
-                      <span className="text-[11px] font-mono text-[#6B6558]">
-                        &bull; {p.category}
-                      </span>
-                    </div>
-
-                    <h3 className="text-lg sm:text-xl font-bold font-[var(--font-display)] text-[#0f1117] group-hover:text-[#10946d] transition-colors">
-                      {p.title}
-                    </h3>
-                  </div>
-
-                  <div className="flex items-center gap-6 shrink-0">
-                    {p.results && p.results[0] && (
-                      <div className="text-right">
-                        <div className="text-base font-mono font-bold text-[#0f1117]">
-                          {p.results[0].metric}
-                        </div>
-                        <div className="text-[10px] font-mono text-[#6B6558]">
-                          {p.results[0].label}
-                        </div>
-                      </div>
-                    )}
-                    <div className="w-8 h-8 rounded-full border border-black/20 flex items-center justify-center text-[#0f1117] group-hover:bg-[#10946d] group-hover:border-[#10946d] group-hover:text-white transition-all">
-                      <ArrowUpRight className="w-4 h-4" />
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {/* Sticky Architectural Peek Column (Rounded-3xl blueprint frame) */}
-          <div className="lg:col-span-4 sticky top-32 hidden lg:block rounded-3xl border border-black/15 bg-[#FAFAF8] p-6 shadow-sm space-y-4 overflow-hidden">
-            <div className="flex items-center justify-between border-b border-black/10 pb-2 text-xs font-mono text-[#6B6558]">
-              <span>PEEK INSPECTOR</span>
-              <span className="text-[#10946d] font-bold">HOVER PREVIEW</span>
-            </div>
-
-            <div className="relative h-44 w-full overflow-hidden rounded-2xl border border-black/15 bg-black">
-              <img
-                src={activePreview.heroImage}
-                alt={activePreview.title}
-                className="w-full h-full object-cover object-top"
-                onError={onImgError}
-              />
-            </div>
-
-            <div>
-              <span className="text-xs font-mono uppercase text-[#10946d] font-bold">
-                {activePreview.client}
-              </span>
-              <h4 className="text-base font-bold font-[var(--font-display)] text-[#0f1117] mt-1 leading-snug">
-                {activePreview.title}
-              </h4>
-              <p className="text-xs text-[#6B6558] mt-2 line-clamp-3 leading-relaxed">
-                {activePreview.summary}
-              </p>
-            </div>
-
-            <div className="pt-2 border-t border-black/10 flex flex-wrap gap-1">
-              {activePreview.techStack.map((tech) => (
-                <span
-                  key={tech}
-                  className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-black/5 border border-black/10 text-[#0f1117]"
+              <li key={p.slug}>
+                <Link
+                  href={`/work/${p.slug}`}
+                  onMouseEnter={() => setHoveredProject(p)}
+                  onFocus={() => setHoveredProject(p)}
+                  className={`wipe group grid grid-cols-[2rem_1fr_auto] items-center gap-3 border-b border-rule-strong py-5 text-ink outline-none sm:grid-cols-[3rem_1fr_auto_auto] sm:gap-6 sm:py-6 ${
+                    activePreview.slug === p.slug ? "lg:bg-paper/35" : ""
+                  }`}
                 >
-                  {tech}
+                  <span className="pl-1 font-mono text-xs text-char-faint transition-colors group-hover:text-ink">{pad(idx + 1)}</span>
+                  <span className="min-w-0 transition-transform duration-500 ease-out-expo group-hover:translate-x-2">
+                    <span className="block truncate font-mono text-[10.5px] uppercase tracking-[0.16em] text-char-soft group-hover:text-ink">
+                      {p.client} <span className="text-char-faint group-hover:text-ink/70">· {p.category}</span>
+                    </span>
+                    <span className="f-semi mt-1 block font-display text-base font-semibold leading-snug tracking-tight sm:text-xl">
+                      {p.title}
+                    </span>
+                  </span>
+                  {p.results?.[0] ? (
+                    <span className="hidden text-right sm:block">
+                      <span className="block font-mono text-base font-semibold">{p.results[0].metric}</span>
+                      <span className="block max-w-[10rem] font-mono text-[10px] uppercase leading-snug tracking-[0.1em] text-char-soft group-hover:text-ink/80">
+                        {p.results[0].label}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="hidden sm:block" />
+                  )}
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-rule-strong transition-all duration-500 group-hover:rotate-45 group-hover:border-ink group-hover:bg-ink group-hover:text-em sm:h-11 sm:w-11">
+                    <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {filtered.length === 0 && (
+              <li className="border-b border-rule-strong py-10 font-mono text-sm text-char-soft">
+                No systems match &ldquo;{search}&rdquo;.
+              </li>
+            )}
+          </ul>
+
+          {/* sticky peek inspector */}
+          <aside className="sticky top-24 mt-8 hidden self-start lg:col-span-4 lg:block">
+            <div className="relative border border-rule-strong bg-paper p-5">
+              <RegMarks className="text-char-faint" />
+              <div className="flex items-center justify-between border-b border-rule pb-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-char-soft">
+                <span>Peek inspector</span>
+                <span className="flex items-center gap-1.5 text-pine">
+                  <span className="h-1.5 w-1.5 bg-em" aria-hidden />
+                  Hover preview
                 </span>
-              ))}
-            </div>
-
-            <Link
-              href={`/work/${activePreview.slug}`}
-              className="w-full py-2.5 rounded-xl bg-[#0f1117] hover:bg-[#10946d] text-white text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors mt-2"
-            >
-              <span>View System Blueprint</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Section 3: The Operational Shift (WARM SURFACE LIGHT THEME #F3EFE7)*/
-/*  (Editorial side-by-side comparison of Legacy vs Engineered)       */
-/* ------------------------------------------------------------------ */
-function OperationalShiftSurface() {
-  const comparisons = [
-    {
-      client: "ProRota",
-      domain: "Workforce & Compliance",
-      legacyTitle: "14-Day Paper Vetting & Spreadsheets",
-      legacyDetails: "Candidate onboarding stalled in multi-week email threads; manual SIA licence monitoring exposed operations to compliance fines; unverified paper timesheets created billing disputes.",
-      solutionTitle: "Automated Multi-Tenant Compliance Suite",
-      solutionDetails: "A proprietary constraint solver schedules 99.4% of shifts automatically; native iOS and Android apps enforce biometric GPS geofenced check-ins; vetting cycle slashed from 14 days to under 3 days.",
-      metric: "99.4%",
-      metricLabel: "Automated Allocation",
-    },
-    {
-      client: "NexEats & NexRider",
-      domain: "Food Delivery & Fleet",
-      legacyTitle: "High-Concurrency Dispatch Latency",
-      legacyDetails: "Orders delayed during dinner peaks by manual telephone dispatch; zero real-time telemetry left diners guessing with >45min delivery windows; single-language interface alienated Algerian markets.",
-      solutionTitle: "Sub-Second Fleet Mesh & Dual RTL/LTR",
-      solutionDetails: "Sub-18 minute end-to-end dispatch latency powered by low-latency WebSocket event streams; native companion rider apps with turn-by-turn routing; dual-engine RTL/LTR localized architecture.",
-      metric: "<18min",
-      metricLabel: "Dispatch Latency",
-    },
-    {
-      client: "Duralean UK",
-      domain: "Industrial Sourcing",
-      legacyTitle: "17+ Product Sectors Locked in Offline PDFs",
-      legacyDetails: "Complex industrial categories (from ATEX explosion-proof systems to specialized materials) trapped in unstructured documents, causing slow multi-week procurement response times.",
-      solutionTitle: "Structured Multi-Sector Engineering Hub",
-      solutionDetails: "Instantaneous technical datasheet and compliance certificate download portal with direct procurement routing and WhatsApp enterprise telemetry.",
-      metric: "17+",
-      metricLabel: "Procured Categories",
-    },
-  ];
-
-  return (
-    <section className="bg-[#F3EFE7] text-[#191510] py-28 md:py-36 border-t border-black/10">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="max-w-3xl mb-16">
-          <span className="text-xs font-mono uppercase tracking-widest text-[#10946d] font-bold block mb-2">
-            03 // The Operational Transformation
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-extrabold font-[var(--font-display)] text-[#191510] tracking-tight leading-tight">
-            How code eliminates business friction.
-          </h2>
-          <p className="text-sm sm:text-base text-[#6B6558] mt-4 font-[var(--font-body)] leading-relaxed">
-            The proof of software is not the aesthetic alone — it is the measurable collapse of operational latency, human error, and regulatory liability.
-          </p>
-        </div>
-
-        {/* Side-by-Side Comparison Matrix (Hairline division, zero card boxes) */}
-        <div className="divide-y divide-black/15 border-y border-black/15">
-          {comparisons.map((c) => (
-            <div key={c.client} className="py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* Client & Metric Column */}
-              <div className="lg:col-span-3 space-y-2">
-                <span className="text-xs font-mono uppercase text-[#10946d] font-bold">
-                  {c.domain}
-                </span>
-                <h3 className="text-2xl font-bold font-[var(--font-display)] text-[#191510]">
-                  {c.client}
-                </h3>
-                <div className="pt-2">
-                  <div className="text-3xl font-mono font-extrabold text-[#10946d]">
-                    {c.metric}
-                  </div>
-                  <div className="text-xs font-mono text-[#6B6558]">
-                    {c.metricLabel}
-                  </div>
+              </div>
+              <div ref={peekRef} className="mt-4">
+                <ShotFrame
+                  key={activePreview.slug}
+                  src={activePreview.heroImage}
+                  alt={activePreview.title}
+                  url={displayUrl(activePreview.liveUrl)}
+                  tone="light"
+                  tilt={false}
+                  sizes="(max-width: 1024px) 0px, 30vw"
+                />
+                <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.18em] text-pine">{activePreview.client}</p>
+                <h4 className="f-semi mt-1.5 font-display text-base font-semibold leading-snug tracking-tight text-ink">{activePreview.title}</h4>
+                <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-char-soft [@media(max-height:940px)]:hidden">{activePreview.summary}</p>
+                <div className="mt-4 flex flex-wrap gap-1.5 border-t border-rule pt-4 [@media(max-height:780px)]:hidden">
+                  {activePreview.techStack.map((t) => (
+                    <Tag key={t}>{t}</Tag>
+                  ))}
+                </div>
+                <div className="mt-5">
+                  <Btn href={`/work/${activePreview.slug}`} kind="jet" className="w-full justify-between">
+                    View system blueprint
+                  </Btn>
                 </div>
               </div>
-
-              {/* Legacy Friction Column */}
-              <div className="lg:col-span-4 p-6 rounded-2xl bg-red-500/[0.04] border-l-2 border-red-500/40 space-y-2">
-                <span className="text-[11px] font-mono uppercase font-bold text-red-700 tracking-wider">
-                  Legacy Bottleneck
-                </span>
-                <h4 className="text-base font-bold text-[#191510]">
-                  {c.legacyTitle}
-                </h4>
-                <p className="text-xs sm:text-sm text-[#4A453C] leading-relaxed">
-                  {c.legacyDetails}
-                </p>
-              </div>
-
-              {/* DevCraft Architecture Column */}
-              <div className="lg:col-span-5 p-6 rounded-2xl bg-[#10946d]/[0.05] border-l-2 border-[#10946d] space-y-2">
-                <span className="text-[11px] font-mono uppercase font-bold text-[#10946d] tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>DevCraft Architecture</span>
-                </span>
-                <h4 className="text-base font-bold text-[#191510]">
-                  {c.solutionTitle}
-                </h4>
-                <p className="text-xs sm:text-sm text-[#191510] leading-relaxed">
-                  {c.solutionDetails}
-                </p>
-              </div>
             </div>
-          ))}
+          </aside>
         </div>
-      </div>
+      </GsapReveal>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Section 4: The Leadership Accounts (DARK VOID #0A0E17)             */
-/*  (Oversized Typographic Quote Statement - NO cards, NO tabs)       */
+/*  04 — Leadership accounts                                           */
 /* ------------------------------------------------------------------ */
-function LeadershipAccountsDark({ projects }: { projects: CaseStudyDetail[] }) {
-  const testimonials = useMemo(() => {
-    return projects.filter((p) => p.testimonial);
-  }, [projects]);
-
+function LeadershipAccounts({ projects }: { projects: CaseStudyDetail[] }) {
+  const testimonials = useMemo(() => projects.filter((p) => p.testimonial), [projects]);
   const [activeIndex, setActiveIndex] = useState(0);
   const activeQuote = testimonials[activeIndex] || testimonials[0];
+  const quoteRef = useSwapFade<HTMLDivElement>(activeIndex);
+  if (!activeQuote) return null;
 
   return (
-    <section className="bg-[#0A0E17] text-white py-28 md:py-36 border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 border-b border-white/10 pb-8">
-          <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-[#18cb96] font-bold block mb-2">
-              04 // Production Accounts
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold font-[var(--font-display)] text-white tracking-tight">
+    <section data-tone="night" className="t-night glow-depth relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+        <div data-reveal="heading" className="grid gap-10 border-b border-rule-light pb-10 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-6">
+            <Index n="04" tone="night">
+              Production accounts
+            </Index>
+            <Heading tone="night" className="mt-6">
               Words from leadership in production.
-            </h2>
+            </Heading>
           </div>
-
-          {/* Client Monogram Selector */}
-          <div className="flex flex-wrap items-center gap-2">
-            {testimonials.map((t, idx) => (
-              <button
-                key={t.slug}
-                onClick={() => setActiveIndex(idx)}
-                className={`px-3 py-1.5 text-xs font-mono transition-colors cursor-pointer ${
-                  idx === activeIndex
-                    ? "bg-[#18cb96] text-[#06120E] font-bold"
-                    : "bg-white/5 text-[#8B90A6] hover:text-white hover:bg-white/10"
-                }`}
-              >
-                {t.client}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Oversized Typographic Quote Statement */}
-        <div className="min-h-[260px] flex flex-col justify-between py-6">
-          <div className="space-y-6">
-            <Quote className="w-10 h-10 text-[#18cb96]/40" />
-            <blockquote className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold font-[var(--font-display)] text-white leading-tight max-w-5xl">
-              &ldquo;{activeQuote.testimonial?.quote}&rdquo;
-            </blockquote>
-          </div>
-
-          <div className="pt-10 flex items-center justify-between border-t border-white/10 mt-8">
-            <div>
-              <div className="text-base font-bold font-mono text-white">
-                {activeQuote.testimonial?.author}
-              </div>
-              <div className="text-xs font-mono text-[#8B90A6]">
-                {activeQuote.testimonial?.role} &bull; {activeQuote.client}
-              </div>
-            </div>
-
-            <Link
-              href={`/work/${activeQuote.slug}`}
-              className="text-xs font-mono text-[#18cb96] hover:underline flex items-center gap-1.5"
-            >
-              <span>Read Full Case Study</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Section 5: Dual-Shore Sprint Availability & Conversion Callout     */
-/* ------------------------------------------------------------------ */
-function DualShoreConversion() {
-  const [ukTime, setUkTime] = useState("");
-  const [pkTime, setPkTime] = useState("");
-
-  useEffect(() => {
-    const updateClocks = () => {
-      try {
-        setUkTime(
-          new Date().toLocaleTimeString("en-GB", {
-            timeZone: "Europe/London",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-          })
-        );
-        setPkTime(
-          new Date().toLocaleTimeString("en-GB", {
-            timeZone: "Asia/Karachi",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-          })
-        );
-      } catch {
-        // Fallback
-        setUkTime("Active GMT");
-        setPkTime("Active PKT");
-      }
-    };
-
-    updateClocks();
-    const interval = setInterval(updateClocks, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <section className="bg-[#070A12] text-white py-28 md:py-36 border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Dual-Shore Real-Time Telemetry Clocks */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-b border-white/10 pb-12 mb-16">
-          <div className="rounded-2xl border border-white/10 p-6 bg-white/[0.02] flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-mono text-[#8B90A6] uppercase">
-                UK
-              </div>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-white mt-1">
-                {ukTime || "12:00:00"}
-              </div>
-            </div>
-            <div className="text-right">
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#18cb96]/15 text-[#18cb96] border border-[#18cb96]/30">
-                ACTIVE SPRINT
-              </span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-white/10 p-6 bg-white/[0.02] flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-mono text-[#8B90A6] uppercase">
-                LAHORE ENGINEERING LAB // PK
-              </div>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-white mt-1">
-                {pkTime || "17:00:00"}
-              </div>
-            </div>
-            <div className="text-right">
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#52ffcb]/15 text-[#52ffcb] border border-[#52ffcb]/30">
-                CONTINUOUS BUILD
-              </span>
-            </div>
+          <div className="flex flex-wrap gap-2 lg:col-span-6 lg:justify-end" role="tablist" aria-label="Choose a client">
+            {testimonials.map((t, idx) => {
+              const on = idx === activeIndex;
+              return (
+                <button
+                  key={t.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`cursor-pointer border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors duration-300 ${
+                    on ? "border-em bg-em text-ink" : "border-rule-light text-paper-soft hover:border-em hover:text-paper"
+                  }`}
+                >
+                  {t.client}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Conversion Action */}
-        <div className="max-w-4xl mx-auto text-center space-y-6">
-          <span className="text-xs font-mono uppercase tracking-widest text-[#18cb96] font-bold block">
-            Ship With Intent
+        <div ref={quoteRef} className="grid gap-8 pt-12 lg:grid-cols-12 lg:pt-16" role="tabpanel">
+          <span className="f-wide font-display text-7xl font-bold leading-[0.7] text-em lg:col-span-1 lg:text-8xl" aria-hidden>
+            &ldquo;
           </span>
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold font-[var(--font-display)] text-white tracking-tight leading-tight">
-            Ready to engineer your next{" "}
-            <span className="text-gradient-emerald">flagship platform?</span>
-          </h2>
-          <p className="text-sm sm:text-base text-[#A4A2B2] max-w-xl mx-auto leading-relaxed font-[var(--font-body)]">
-            Schedule an architectural review and receive fixed delivery milestones from our dual-shore engineering teams in Sheffield and Lahore.
-          </p>
-
-          <div className="pt-6 flex flex-wrap justify-center items-center gap-4">
-            <Link
-              href="/contact"
-              className="btn-primary-halo px-8 py-3.5 rounded-full text-sm font-bold text-[#06120E] inline-flex items-center gap-2"
-            >
-              <span>Request a Technical Proposal</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/contact#consultation"
-              className="btn-secondary-halo px-7 py-3.5 rounded-full text-sm font-semibold text-white inline-flex items-center gap-2"
-            >
-              <span>Book Engineering Consultation</span>
-            </Link>
+          <div className="lg:col-span-10">
+            <blockquote className="f-semi min-h-[7.5em] font-display text-2xl font-semibold leading-[1.15] tracking-[-0.03em] text-paper sm:min-h-[5em] sm:text-4xl lg:min-h-[4em] lg:text-[3.1rem]">
+              {activeQuote.testimonial?.quote}&rdquo;
+            </blockquote>
+            <div className="mt-10 flex flex-col gap-6 border-t border-rule-light pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold text-paper">{activeQuote.testimonial?.author}</p>
+                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-paper-soft">
+                  {activeQuote.testimonial?.role} · {activeQuote.client}
+                </p>
+              </div>
+              <Btn href={`/work/${activeQuote.slug}`} kind="text" tone="night">
+                Read full case study
+              </Btn>
+            </div>
           </div>
         </div>
-      </div>
+      </GsapReveal>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Master Work Page Export                                            */
+/*  Page                                                               */
 /* ------------------------------------------------------------------ */
 export default function WorkPage() {
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#0A0E17] text-[#F6F6F8] overflow-x-clip selection:bg-[#18cb96] selection:text-[#07070A]">
-        <ScrollProgressBar />
-
-        {/* Hero: The Live Production Ledger & Spatial Matrix */}
-        <WorkHero projects={portfolioData} />
-
-        {/* Section 1: Asymmetric Architecture Viewport Curtain (Dark #0A0E17) */}
-        <ArchitectureViewportCurtain projects={portfolioData} />
-
-        {/* Section 2: The Shipped Register (Light Theme #ffffff) */}
-        <ShippedRegisterLight projects={portfolioData} />
-
-        {/* Section 3: The Operational Shift (Surface Light Theme #F3EFE7) */}
-        <OperationalShiftSurface />
-
-        {/* Section 4: Leadership Accounts (Dark Theme #0A0E17) */}
-        <LeadershipAccountsDark projects={portfolioData} />
-
-        {/* Section 5: Dual-Shore Sprint Clocks & Final Conversion CTA */}
-        <DualShoreConversion />
-      </div>
-    </MotionConfig>
+    <div className="relative overflow-x-clip bg-paper text-char">
+      <WorkHero projects={portfolioData} />
+      <ArchitectureDeepDives projects={portfolioData} />
+      <OperationalShift />
+      <ProductionRegister projects={portfolioData} />
+      <LeadershipAccounts projects={portfolioData} />
+    </div>
   );
 }

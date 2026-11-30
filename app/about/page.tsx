@@ -1,44 +1,30 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
-import {
-  motion,
-  useScroll,
-  useSpring,
-  AnimatePresence,
-  MotionConfig,
-} from "framer-motion";
+import { motion, useScroll, useSpring, AnimatePresence, MotionConfig } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { companyData, companyTeam, yearsInOperation } from "@/data/companyData";
-import {
-  MapPin,
-  ArrowRight,
-  Clock,
-  Globe,
-  Code2,
-  ShieldCheck,
-  Layers,
-  ArrowUpRight,
-  CheckCircle2,
-  Terminal,
-  Zap,
-} from "lucide-react";
-import { ContactSection } from "@/components/sections/ContactSection";
+import { MapPin, Clock, Code2, ShieldCheck, Layers, Check } from "lucide-react";
+import { Btn, Heading, Index, Lead, RegMarks, Scramble, Tag } from "@/components/ds";
+import { GsapReveal } from "@/components/motion/GsapReveal";
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((n) => n[0])
+    .join("");
 
 /* ------------------------------------------------------------------ */
-/*  Scroll Progress Bar                                               */
+/*  Scroll progress line                                              */
 /* ------------------------------------------------------------------ */
 function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
-    restDelta: 0.001,
-  });
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
   return (
     <motion.div
-      className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#18cb96] via-[#52ffcb] to-[#5B8DEF] origin-left z-50 pointer-events-none"
+      className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-em"
       style={{ scaleX }}
       aria-hidden="true"
     />
@@ -46,578 +32,549 @@ function ScrollProgressBar() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Animated Number Counter                                           */
+/*  01 · Hero (ink)                                                   */
 /* ------------------------------------------------------------------ */
-function CountUp({ target, suffix = "" }: { target: number; suffix?: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
+const heroStats = [
+  { value: yearsInOperation, suffix: "+", label: "Years Active" },
+  { value: 2, suffix: "", label: "Global Hubs" },
+  { value: companyTeam.length, suffix: "", label: "Core Leads" },
+  { value: 99, suffix: "%", label: "Uptime SLA" },
+];
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          let start = 0;
-          const step = Math.ceil(target / (1400 / 16));
-          const timer = setInterval(() => {
-            start += step;
-            if (start >= target) {
-              setCount(target);
-              clearInterval(timer);
-            } else {
-              setCount(start);
-            }
-          }, 16);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.3 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [target]);
-
-  return (
-    <span ref={ref}>
-      {count}
-      {suffix}
-    </span>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Movement 1: Cinematic Identity Hero                               */
-/* ------------------------------------------------------------------ */
 function AboutHero() {
+  const root = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+        tl.from("[data-h-line]", { yPercent: 105, duration: 1.2, stagger: 0.08 }, 0.15)
+          .from("[data-h-fade]", { autoAlpha: 0, y: 18, duration: 0.9, stagger: 0.07 }, 0.55)
+          .from("[data-h-spec]", { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.08 }, 0.75)
+          .from("[data-h-rule]", { scaleX: 0, transformOrigin: "left", duration: 1.4 }, 0.4);
+        gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
+          const to = Number(el.dataset.count);
+          const obj = { v: 0 };
+          tl.to(obj, { v: to, duration: 1.6, ease: "power2.out", onUpdate: () => (el.textContent = String(Math.round(obj.v))) }, 0.8);
+        });
+        gsap.to("[data-h-copy]", {
+          yPercent: -10,
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
+        });
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section className="relative pt-36 sm:pt-44 pb-20 px-6 max-w-7xl mx-auto overflow-hidden">
-      <div className="absolute top-1/3 left-1/4 w-[500px] h-[500px] bg-[#18cb96]/8 blur-[180px] rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-1/2 right-1/4 w-[300px] h-[300px] bg-[#5B8DEF]/6 blur-[140px] rounded-full pointer-events-none -z-10" />
-
-      {/* Telemetry Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6 mb-16">
-        <div className="flex items-center gap-3">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#18cb96] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#18cb96]" />
-          </span>
-          <span className="text-xs font-mono uppercase tracking-widest text-[#18cb96] font-bold">
-            DevCraft Identity // The Company Behind the Code
-          </span>
-        </div>
-        {/* <div className="text-xs font-mono text-[#8B90A6]">
-          SHEFFIELD, UK &bull; LAHORE, PK &bull; FOLLOW-THE-SUN
-        </div> */}
-      </div>
-
-      {/* Main Hero Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-        {/* Left: Typographic declaration */}
-        <div className="lg:col-span-7 space-y-8">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight font-[var(--font-display)] leading-[1.04] text-white">
-              Two teams.
-              <br />
-              <span className="text-gradient-emerald">One standard.</span>
-              <br />
-              <span className="text-white/60 text-3xl sm:text-4xl md:text-5xl">
-                Around the clock.
-              </span>
-            </h1>
-          </motion.div>
-
-          <motion.p
-            className="text-base sm:text-lg text-[#A4A2B2] font-[var(--font-body)] leading-relaxed max-w-xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {companyData.primaryCorporateStatement}
-          </motion.p>
-
-          <motion.div
-            className="flex flex-wrap items-center gap-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <Link
-              href="/contact"
-              className="btn-primary-halo px-6 py-3 rounded-full text-xs font-bold text-[#06120E] inline-flex items-center gap-2"
-            >
-              <span>Start a Project</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/work"
-              className="btn-secondary-halo px-5 py-3 rounded-full text-xs font-mono text-white inline-flex items-center gap-1.5"
-            >
-              <span>View Our Work</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#18cb96]" />
-            </Link>
-          </motion.div>
-        </div>
-
-        {/* Right: Stats Orbital Panel */}
-        <motion.div
-          className="lg:col-span-5"
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+    <section ref={root} data-tone="ink" className="t-ink glow-depth relative overflow-hidden pt-24 lg:pt-28">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+        <div
+          data-h-fade
+          className="flex items-center justify-between gap-4 border-b border-rule-light py-4 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-soft"
         >
-          <div className="rounded-3xl border border-white/15 bg-[#090D18]/95 p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden">
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.10]">
-              <span className="text-[120px] font-black text-white font-mono select-none">DC</span>
-            </div>
-
-            <div className="relative z-10 grid grid-cols-2 gap-5">
-              {[
-                { value: yearsInOperation, suffix: "+", label: "Years Active", color: "#18cb96" },
-                { value: 2, suffix: "", label: "Global Hubs", color: "#ffffff" },
-                { value: companyTeam.length, suffix: "", label: "Core Leads", color: "#ffffff" },
-                { value: 99, suffix: "%", label: "Uptime SLA", color: "#18cb96" },
-              ].map((stat, i) => (
-                <div key={i} className="p-5 rounded-2xl bg-white/[0.04] border border-white/8">
-                  <div
-                    className="text-3xl sm:text-4xl font-extrabold font-mono mb-1"
-                    style={{ color: stat.color }}
-                  >
-                    <CountUp target={stat.value} suffix={stat.suffix} />
-                  </div>
-                  <div className="text-xs text-[#8B90A6]">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="relative z-10 mt-6 pt-6 border-t border-white/8 flex items-center gap-3">
-              <Clock className="w-4 h-4 text-[#18cb96] shrink-0" />
-              <p className="text-xs text-[#A4A2B2] font-[var(--font-body)]">
-                Follow-the-Sun model — when UK winds down, Lahore continues.
-              </p>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Movement 2: Follow-The-Sun Timeline (Light Section)              */
-/* ------------------------------------------------------------------ */
-function FollowTheSunSection() {
-  return (
-    <section className="py-28 bg-[#F5F7F5] relative overflow-hidden">
-      <div
-        className="absolute inset-0 opacity-[0.15] pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(circle at 1px 1px, #14af81 1px, transparent 0)",
-          backgroundSize: "40px 40px",
-        }}
-      />
-
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="mb-16 text-center">
-          <span className="inline-flex items-center gap-2 text-xs font-mono uppercase text-[#14af81] tracking-wider font-bold bg-[#14af81]/10 px-3.5 py-1.5 rounded-full border border-[#14af81]/25 mb-4">
-            <Globe className="w-3.5 h-3.5" />
-            <span>Follow-The-Sun Delivery Model</span>
+          <Scramble text="About / The company behind the code" />
+          <span className="hidden items-center gap-2 sm:flex">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-em opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-em" />
+            </span>
+            <Scramble text="UK ⇄ PK · Follow-the-sun" />
           </span>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B0918] font-[var(--font-display)] leading-tight max-w-3xl mx-auto mt-4">
-            {companyData.twoTeamModel.headline}
-          </h2>
-          <p className="mt-6 text-sm sm:text-base text-[#444256] max-w-2xl mx-auto leading-relaxed">
-            {companyData.twoTeamModel.description}
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-          {/* UK Hub */}
-          <motion.div
-            className="relative p-8 rounded-3xl bg-white border border-[#e8e6f0] shadow-[0_4px_40px_-10px_rgba(0,0,0,0.08)] overflow-hidden"
-            whileHover={{ y: -4, boxShadow: "0 20px 60px -15px rgba(20,175,129,0.15)" }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="absolute right-0 bottom-0 w-52 h-52 opacity-[0.12] pointer-events-none flex items-end justify-end p-4">
-              <Globe className="w-full h-full text-[#14af81]" />
+        <div data-h-copy className="grid grid-cols-1 gap-10 pb-14 pt-12 lg:grid-cols-12 lg:pb-20 lg:pt-20">
+          <div className="lg:col-span-9">
+            <Heading as="h1" size="hero" tone="ink">
+              {["Two teams.", "One standard."].map((line) => (
+                <span key={line} className="block overflow-hidden pb-[0.06em]">
+                  <span data-h-line className="block">
+                    {line}
+                  </span>
+                </span>
+              ))}
+              <span className="block overflow-hidden pb-[0.06em]">
+                <span data-h-line className="block text-paper-soft">
+                  Around the clock.
+                </span>
+              </span>
+            </Heading>
+          </div>
+          <div className="lg:col-span-6">
+            <Lead tone="ink" className="max-w-xl">
+              <span data-h-fade className="block">
+                {companyData.primaryCorporateStatement}
+              </span>
+            </Lead>
+            <div data-h-fade className="mt-9 flex flex-wrap gap-3">
+              <Btn href="/contact" kind="jet" tone="ink">
+                Start a Project
+              </Btn>
+              <Btn href="/work" kind="line" tone="ink">
+                View Our Work
+              </Btn>
             </div>
-
-            <div className="relative z-10 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#14af81]/10 border border-[#14af81]/20">
-                <div className="w-2 h-2 rounded-full bg-[#14af81] animate-pulse" />
-                <span className="text-xs font-mono text-[#14af81] font-bold">GMT/BST Active</span>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#14af81]/10 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5 text-[#14af81]" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-[#0B0918] font-[var(--font-display)]">
-                    United Kingdom Hub
-                  </h3>
-                  <p className="text-xs text-[#6B697D]">Sheffield, United Kingdom</p>
-                </div>
-              </div>
-
-              <div className="text-xs font-mono font-semibold text-[#14af81] bg-[#14af81]/8 px-3 py-1.5 rounded-lg inline-block">
-                {companyData.twoTeamModel.ukOffice.lead}
-              </div>
-
-              <p className="text-sm text-[#444256] leading-relaxed">
-                {companyData.twoTeamModel.ukOffice.focus}. Operating on UK time, leading direct
-                client communications, discovery wireframes, brand-aligned interfaces, and
-                strategic milestones.
-              </p>
-
-              <div className="pt-3 border-t border-[#e8e6f0] grid grid-cols-2 gap-3">
-                {["Client Comms", "UI/UX Design", "Architecture", "Strategy"].map((cap) => (
-                  <div key={cap} className="flex items-center gap-1.5 text-xs text-[#444256]">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#14af81] shrink-0" />
-                    <span>{cap}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Pakistan Hub */}
-          <motion.div
-            className="relative p-8 rounded-3xl bg-white border border-[#e8e6f0] shadow-[0_4px_40px_-10px_rgba(0,0,0,0.08)] overflow-hidden"
-            whileHover={{ y: -4, boxShadow: "0 20px 60px -15px rgba(20,175,129,0.15)" }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="absolute right-0 bottom-0 w-52 h-52 opacity-[0.12] pointer-events-none flex items-end justify-end p-4">
-              <Terminal className="w-full h-full text-[#5B8DEF]" />
-            </div>
-
-            <div className="relative z-10 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5B8DEF]/10 border border-[#5B8DEF]/20">
-                <div className="w-2 h-2 rounded-full bg-[#5B8DEF] animate-pulse" />
-                <span className="text-xs font-mono text-[#5B8DEF] font-bold">PKT Active</span>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#5B8DEF]/10 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5 text-[#5B8DEF]" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-[#0B0918] font-[var(--font-display)]">
-                    Pakistan Engineering Hub
-                  </h3>
-                  <p className="text-xs text-[#6B697D]">Lahore, Pakistan</p>
-                </div>
-              </div>
-
-              <div className="text-xs font-mono font-semibold text-[#5B8DEF] bg-[#5B8DEF]/8 px-3 py-1.5 rounded-lg inline-block">
-                {companyData.twoTeamModel.pakistanOffice.lead}
-              </div>
-
-              <p className="text-sm text-[#444256] leading-relaxed">
-                {companyData.twoTeamModel.pakistanOffice.focus}. Delivering full-stack backend
-                APIs, mobile development, testing regressions, and 24/7 infrastructure support.
-              </p>
-
-              <div className="pt-3 border-t border-[#e8e6f0] grid grid-cols-2 gap-3">
-                {["Full-Stack APIs", "Mobile Apps", "Testing", "24/7 Support"].map((cap) => (
-                  <div key={cap} className="flex items-center gap-1.5 text-xs text-[#444256]">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#5B8DEF] shrink-0" />
-                    <span>{cap}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* 24-Hour Delivery Cycle Bar */}
-        <div className="rounded-3xl bg-[#0B0918] p-8 sm:p-10 relative overflow-hidden">
-          <div className="relative z-10">
-            <p className="text-xs font-mono text-[#18cb96] uppercase tracking-widest font-bold mb-6 text-center">
-              24-HOUR DELIVERY CYCLE
-            </p>
-            <div className="relative h-14 rounded-full bg-white/5 border border-white/10 overflow-hidden">
-              <div className="absolute left-0 top-0 bottom-0 w-[40%] bg-gradient-to-r from-[#18cb96]/30 to-[#18cb96]/10 flex items-center justify-center rounded-l-full border-r border-white/10">
-                <span className="text-xs font-mono text-[#18cb96] font-bold hidden sm:block">UK Studio &middot; 09:00–18:00 GMT</span>
-              </div>
-              <div className="absolute left-[38%] top-0 bottom-0 w-[6%] bg-gradient-to-r from-[#18cb96]/20 via-[#52ffcb]/30 to-[#5B8DEF]/20 flex items-center justify-center z-10">
-                <Zap className="w-3 h-3 text-white" />
-              </div>
-              <div className="absolute right-0 top-0 bottom-0 w-[58%] bg-gradient-to-l from-[#5B8DEF]/30 to-[#5B8DEF]/10 flex items-center justify-center rounded-r-full">
-                <span className="text-xs font-mono text-[#5B8DEF] font-bold hidden sm:block">PK Hub &middot; 14:00–03:00 PKT</span>
-              </div>
-            </div>
-            <p className="text-center text-xs text-[#8B90A6] mt-4 font-mono">
-              Seamless handoff window — your project is always moving forward.
+          </div>
+          <div data-h-fade className="flex items-end lg:col-span-4 lg:col-start-9">
+            <p className="flex items-start gap-3 border-l border-rule-light pl-4 text-sm leading-relaxed text-paper-soft">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-em" aria-hidden />
+              Follow-the-Sun model — when the UK winds down, Pakistan continues.
             </p>
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
 
-/* ------------------------------------------------------------------ */
-/*  Movement 3: Team Roster (Dark Section)                            */
-/* ------------------------------------------------------------------ */
-function TeamRosterSection() {
-  const [activeTeamMember, setActiveTeamMember] = useState(0);
-
-  return (
-    <section className="py-28 px-6 max-w-7xl mx-auto border-t border-white/10">
-      <div className="mb-20">
-        <span className="text-xs font-mono uppercase tracking-widest text-[#18cb96] font-bold block mb-3">
-          02 // The People
-        </span>
-        <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[var(--font-display)] max-w-2xl leading-tight">
-          The {companyTeam.length}-person leadership roster
-          <span className="text-gradient-emerald"> driving every delivery.</span>
-        </h2>
-        <p className="mt-6 text-sm sm:text-base text-[#A4A2B2] max-w-xl leading-relaxed">
-          Leadership across our UK and Pakistan offices overseeing every client sprint.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        {/* Left: Selectors */}
-        <div className="lg:col-span-5 space-y-3">
-          {companyTeam.map((member, idx) => (
-            <button
-              key={member.name}
-              onClick={() => setActiveTeamMember(idx)}
-              className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 flex items-center gap-4 ${activeTeamMember === idx
-                  ? "bg-[#18cb96]/10 border-[#18cb96]/40 shadow-[0_0_30px_rgba(24,203,150,0.12)]"
-                  : "bg-white/[0.03] border-white/8 hover:border-white/20 hover:bg-white/5"
-                }`}
+        <div className="relative grid grid-cols-2 border-t border-rule-light sm:grid-cols-4">
+          <span data-h-rule className="absolute -top-px left-0 h-[2px] w-1/4 bg-em" aria-hidden />
+          {heroStats.map((s, i) => (
+            <div
+              key={s.label}
+              data-h-spec
+              className={`py-6 lg:py-8 ${i % 2 ? "border-l border-rule-light pl-4 sm:pl-8" : "pr-4"} ${
+                i === 2 ? "border-t border-rule-light sm:border-l sm:border-t-0 sm:pl-8" : ""
+              } ${i === 3 ? "border-t border-rule-light sm:border-t-0" : ""}`}
             >
-              <div className="relative w-14 h-14 rounded-2xl overflow-hidden bg-[#18cb96]/10 border border-[#18cb96]/20 flex-shrink-0 flex items-center justify-center">
-                {member.avatar ? (
-                  <Image src={member.avatar} alt={member.name} fill sizes="56px" className="object-cover" />
-                ) : (
-                  <span className="text-lg font-bold font-mono text-[#18cb96]">
-                    {member.name.split(" ").map((n) => n[0]).join("")}
-                  </span>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-bold text-white truncate">{member.name}</div>
-                <div className="text-xs text-[#18cb96] font-mono truncate">{member.role}</div>
-                <div className="flex items-center gap-1 mt-1">
-                  <MapPin className="w-2.5 h-2.5 text-[#8B90A6]" />
-                  <span className="text-[10px] text-[#8B90A6]">{member.location}</span>
-                </div>
-              </div>
-              {activeTeamMember === idx && (
-                <div className="w-2 h-2 rounded-full bg-[#18cb96] flex-shrink-0" />
-              )}
-            </button>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper-faint">{s.label}</p>
+              <p className="f-wide mt-2 font-display text-4xl font-semibold tracking-tight text-paper sm:text-5xl">
+                <span data-count={s.value}>{s.value}</span>
+                <span className="text-em">{s.suffix}</span>
+              </p>
+            </div>
           ))}
         </div>
+      </div>
+      <div className="relative mx-auto max-w-[1400px]">
+        <RegMarks className="text-paper-faint" />
+      </div>
+    </section>
+  );
+}
 
-        {/* Right: Detail Card */}
-        <div className="lg:col-span-7">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTeamMember}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="rounded-3xl border border-white/15 bg-[#090D18]/95 p-8 sm:p-10 shadow-2xl relative overflow-hidden"
+/* ------------------------------------------------------------------ */
+/*  02 · Two hubs (paper)                                             */
+/* ------------------------------------------------------------------ */
+const hubs = [
+  {
+    code: "UK",
+    title: "United Kingdom Hub",
+    place: "United Kingdom",
+    status: "GMT/BST Active",
+    lead: companyData.twoTeamModel.ukOffice.lead,
+    copy: `${companyData.twoTeamModel.ukOffice.focus}. Operating on UK time, leading direct client communications, discovery wireframes, brand-aligned interfaces, and strategic milestones.`,
+    caps: ["Client Comms", "UI/UX Design", "Architecture", "Strategy"],
+  },
+  {
+    code: "PK",
+    title: "Pakistan Engineering Hub",
+    place: "Pakistan",
+    status: "PKT Active",
+    lead: companyData.twoTeamModel.pakistanOffice.lead,
+    copy: `${companyData.twoTeamModel.pakistanOffice.focus}. Delivering full-stack backend APIs, mobile development, testing regressions, and 24/7 infrastructure support.`,
+    caps: ["Full-Stack APIs", "Mobile Apps", "Testing", "24/7 Support"],
+  },
+];
+
+function HubsSection() {
+  return (
+    <section data-tone="paper" className="t-paper relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8" data-reveal="heading">
+            <Index n="01">Follow-the-sun delivery</Index>
+            <Heading className="mt-6">{companyData.twoTeamModel.headline}</Heading>
+          </div>
+          <Lead className="self-end lg:col-span-4">
+            <span data-reveal className="block">
+              {companyData.twoTeamModel.description}
+            </span>
+          </Lead>
+        </div>
+
+        <div className="mt-16 grid grid-cols-1 border-t border-rule-strong lg:mt-24 lg:grid-cols-2">
+          {hubs.map((h, i) => (
+            <article
+              key={h.code}
+              data-reveal
+              className={`relative py-10 lg:py-14 ${i ? "border-t border-rule-strong lg:border-l lg:border-t-0 lg:pl-12" : "lg:pr-12"}`}
             >
-              <div className="absolute right-6 top-6 text-[160px] font-black text-white/[0.03] font-mono leading-none pointer-events-none select-none">
-                {companyTeam[activeTeamMember]?.name.split(" ").map((n) => n[0]).join("")}
+              <div className="flex items-start justify-between gap-6">
+                <p className="num-outline f-wide font-display text-[5.5rem] font-bold leading-none tracking-[-0.05em] text-pine sm:text-[7rem]">
+                  {h.code}
+                </p>
+                <span className="mt-2 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-char-soft">
+                  <span className="h-1.5 w-1.5 animate-pulse bg-em" aria-hidden />
+                  {h.status}
+                </span>
               </div>
+              <h3 className="f-semi mt-8 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{h.title}</h3>
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-char-faint">
+                <MapPin className="h-3.5 w-3.5" aria-hidden />
+                {h.place}
+              </p>
+              <p className="mt-6 font-mono text-xs font-medium uppercase tracking-[0.12em] text-pine">{h.lead}</p>
+              <p className="mt-4 max-w-xl leading-relaxed text-char">{h.copy}</p>
+              <ul className="mt-8 grid grid-cols-2 border-t border-rule">
+                {h.caps.map((c, j) => (
+                  <li
+                    key={c}
+                    className={`flex items-center gap-2 border-b border-rule py-3 text-sm text-char ${j % 2 ? "pl-4" : ""}`}
+                  >
+                    <Check className="h-3.5 w-3.5 shrink-0 text-pine" aria-hidden />
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </GsapReveal>
+    </section>
+  );
+}
 
-              <div className="relative z-10 space-y-6">
-                <div className="flex items-start gap-6">
-                  <div className="relative w-24 h-24 rounded-3xl overflow-hidden bg-[#18cb96]/10 border border-[#18cb96]/25 flex-shrink-0 flex items-center justify-center">
-                    {companyTeam[activeTeamMember]?.avatar ? (
-                      <Image
-                        src={companyTeam[activeTeamMember].avatar!}
-                        alt={companyTeam[activeTeamMember].name}
-                        fill
-                        sizes="96px"
-                        className="object-cover"
-                      />
-                    ) : (
-                      <span className="text-2xl font-bold font-mono text-[#18cb96]">
-                        {companyTeam[activeTeamMember]?.name.split(" ").map((n) => n[0]).join("")}
+/* ------------------------------------------------------------------ */
+/*  03 · 24-hour delivery cycle (night) — signature: pinned sweep     */
+/* ------------------------------------------------------------------ */
+function CycleSection() {
+  const root = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      const build = (scrollTrigger: ScrollTrigger.Vars) => {
+        const tl = gsap.timeline({ scrollTrigger, defaults: { ease: "none" } });
+        tl.fromTo("[data-cy-fill]", { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
+          .fromTo("[data-cy-head]", { left: "0%" }, { left: "100%", duration: 1 }, 0)
+          .fromTo("[data-cy-uk]", { opacity: 0.25 }, { opacity: 1, duration: 0.15 }, 0.02)
+          .fromTo("[data-cy-hand]", { opacity: 0.25 }, { opacity: 1, duration: 0.1 }, 0.36)
+          .fromTo("[data-cy-pk]", { opacity: 0.25 }, { opacity: 1, duration: 0.15 }, 0.45)
+          .fromTo("[data-cy-note]", { opacity: 0.25 }, { opacity: 1, duration: 0.1 }, 0.88);
+        return tl;
+      };
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
+        build({ trigger: root.current, start: "top top", end: "+=1400", scrub: 0.6, pin: true, anticipatePin: 1 });
+      });
+      mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023px)", () => {
+        build({ trigger: "[data-cy-stage]", start: "top 80%", end: "bottom 40%", scrub: 0.6 });
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={root} data-tone="night" className="t-night glow-depth relative overflow-hidden">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <div className="relative z-10 mx-auto flex min-h-0 max-w-[1400px] flex-col justify-center px-5 py-24 sm:px-8 lg:min-h-screen lg:px-12 lg:py-28">
+        <GsapReveal className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8" data-reveal="heading">
+            <Index n="02" tone="night">
+              24-hour delivery cycle
+            </Index>
+            <Heading tone="night" className="mt-6">
+              Your project is always moving.
+            </Heading>
+          </div>
+        </GsapReveal>
+
+        <div data-cy-stage className="mt-16 lg:mt-24">
+          {/* labels above the track */}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-[40%_1fr] sm:gap-0">
+            <div data-cy-uk className="border-l-2 border-em pl-4">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-em">Shift A</p>
+              <p className="f-semi mt-2 font-display text-xl font-semibold text-paper sm:text-2xl">UK Studio</p>
+              <p className="mt-1 font-mono text-xs text-paper-soft">09:00–18:00 GMT</p>
+            </div>
+            <div data-cy-pk className="border-l-2 border-mint pl-4 sm:ml-[4%]">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-mint">Shift B</p>
+              <p className="f-semi mt-2 font-display text-xl font-semibold text-paper sm:text-2xl">PK Hub</p>
+              <p className="mt-1 font-mono text-xs text-paper-soft">14:00–03:00 PKT</p>
+            </div>
+          </div>
+
+          {/* track */}
+          <div className="relative mt-10 h-14 border border-rule-light sm:h-16">
+            <div className="absolute inset-y-0 left-0 w-[40%] bg-forest/60" aria-hidden />
+            <div className="absolute inset-y-0 left-[40%] w-[4%] bg-pine/70" aria-hidden />
+            <div className="absolute inset-y-0 right-0 w-[56%] bg-forest/30" aria-hidden />
+            <div data-cy-fill className="absolute inset-y-0 left-0 w-full origin-left bg-gradient-to-r from-em/35 via-teal/35 to-mint/25" aria-hidden />
+            <div className="absolute inset-0 grid grid-cols-12" aria-hidden>
+              {Array.from({ length: 12 }).map((_, i) => (
+                <span key={i} className={i ? "border-l border-rule-light" : ""} />
+              ))}
+            </div>
+            <div data-cy-head className="absolute -top-3 bottom-[-12px] left-full w-[2px] -translate-x-1/2 bg-em" aria-hidden>
+              <span className="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 bg-em" />
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-6 sm:grid-cols-[40%_1fr] sm:gap-0">
+            <p data-cy-hand className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-soft sm:col-start-2 sm:-ml-[2%]">
+              <span className="h-px w-6 bg-em" aria-hidden /> Handoff window
+            </p>
+          </div>
+
+          <p data-cy-note className="mt-12 max-w-xl font-mono text-sm leading-relaxed text-paper-soft">
+            Seamless handoff window — your project is always moving forward.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  04 · Team roster (paper)                                          */
+/* ------------------------------------------------------------------ */
+function TeamRosterSection() {
+  const [active, setActive] = useState(0);
+  const m = companyTeam[active];
+
+  return (
+    <section data-tone="paper" className="t-paper relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8" data-reveal="heading">
+            <Index n="03">The people</Index>
+            <Heading className="mt-6">The {companyTeam.length}-person leadership roster driving every delivery.</Heading>
+          </div>
+          <Lead className="self-end lg:col-span-4">
+            <span data-reveal className="block">
+              Leadership across our UK and Pakistan offices overseeing every client sprint.
+            </span>
+          </Lead>
+        </div>
+
+        <div className="mt-16 grid grid-cols-1 items-start gap-12 lg:mt-24 lg:grid-cols-12">
+          <ul className="border-t border-rule-strong lg:col-span-5" role="tablist" aria-label="Leadership team">
+            {companyTeam.map((member, idx) => {
+              const on = active === idx;
+              return (
+                <li key={member.name} data-reveal className="border-b border-rule-strong">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setActive(idx)}
+                    className={`${on ? "" : "wipe"} group relative flex w-full items-center gap-4 py-5 pl-4 pr-3 text-left transition-colors ${
+                      on ? "bg-ink text-paper" : "text-ink"
+                    }`}
+                  >
+                    <span className={`absolute inset-y-0 left-0 w-[3px] ${on ? "bg-em" : "bg-transparent"}`} aria-hidden />
+                    <span className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border border-rule bg-mint">
+                      {member.avatar ? (
+                        <Image src={member.avatar} alt={member.name} fill sizes="56px" className="object-cover" />
+                      ) : (
+                        <span className="font-mono text-lg font-bold text-pine">{initials(member.name)}</span>
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="f-semi block truncate font-display text-lg font-semibold">{member.name}</span>
+                      <span className={`block truncate font-mono text-xs ${on ? "text-em" : "text-pine group-hover:text-ink"}`}>{member.role}</span>
+                      <span className={`mt-1 flex items-center gap-1 text-[11px] ${on ? "text-paper-soft" : "text-char-faint group-hover:text-ink"}`}>
+                        <MapPin className="h-3 w-3" aria-hidden />
+                        {member.location}
                       </span>
+                    </span>
+                    <span className={`font-mono text-[11px] ${on ? "text-em" : "text-char-faint group-hover:text-ink"}`}>
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="lg:col-span-7" data-reveal>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={active}
+                role="tabpanel"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="relative border border-rule-strong bg-paper p-6 sm:p-10"
+              >
+                <RegMarks className="text-pine" />
+                <span
+                  className="num-outline f-wide pointer-events-none absolute right-6 top-4 select-none font-display text-[7rem] font-bold leading-none text-pine/25 sm:text-[9rem]"
+                  aria-hidden
+                >
+                  {initials(m.name)}
+                </span>
+                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-start">
+                  <div className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden border border-rule-strong bg-mint">
+                    {m.avatar ? (
+                      <Image src={m.avatar} alt={m.name} fill sizes="112px" className="object-cover" />
+                    ) : (
+                      <span className="font-mono text-2xl font-bold text-pine">{initials(m.name)}</span>
                     )}
                   </div>
                   <div>
-                    <h3 className="text-2xl sm:text-3xl font-extrabold text-white font-[var(--font-display)]">
-                      {companyTeam[activeTeamMember]?.name}
-                    </h3>
-                    <div className="text-sm font-mono text-[#18cb96] mt-1">
-                      {companyTeam[activeTeamMember]?.role}
-                    </div>
-                    <div className="flex items-center gap-1.5 mt-2">
-                      <MapPin className="w-3 h-3 text-[#8B90A6]" />
-                      <span className="text-xs text-[#8B90A6]">
-                        {companyTeam[activeTeamMember]?.location}
-                      </span>
-                    </div>
+                    <h3 className="f-semi font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{m.name}</h3>
+                    <p className="mt-2 font-mono text-sm text-pine">{m.role}</p>
+                    <p className="mt-2 flex items-center gap-1.5 text-xs text-char-faint">
+                      <MapPin className="h-3 w-3" aria-hidden />
+                      {m.location}
+                    </p>
                   </div>
                 </div>
-
-                <p className="text-sm text-[#D1CFDC] leading-relaxed font-[var(--font-body)]">
-                  {companyTeam[activeTeamMember]?.bio}
-                </p>
-
-                <div className="pt-5 border-t border-white/10">
-                  <div className="text-[11px] font-mono text-[#8B90A6] uppercase font-bold mb-3 tracking-wider">
-                    Core Specialization:
-                  </div>
+                <p className="relative mt-8 leading-relaxed text-char">{m.bio}</p>
+                <div className="relative mt-8 border-t border-rule pt-6">
+                  <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-char-faint">Core Specialization</p>
                   <div className="flex flex-wrap gap-2">
-                    {companyTeam[activeTeamMember]?.specialization.split(", ").map((spec) => (
-                      <span
-                        key={spec}
-                        className="text-xs font-mono px-3 py-1 rounded-full bg-[#18cb96]/10 border border-[#18cb96]/20 text-[#80E2C5]"
-                      >
-                        {spec}
-                      </span>
+                    {m.specialization.split(", ").map((spec) => (
+                      <Tag key={spec}>{spec}</Tag>
                     ))}
                   </div>
                 </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
-      </div>
+      </GsapReveal>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Movement 4: Engineering Manifesto (Light Section)                 */
+/*  05 · Engineering manifesto (ink) — scroll-lit principles          */
 /* ------------------------------------------------------------------ */
 function ManifestoSection() {
-  return (
-    <section className="py-28 bg-[#F5F7F5] relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="mb-16">
-          <span className="inline-flex items-center gap-2 text-xs font-mono uppercase text-[#14af81] tracking-wider font-bold bg-[#14af81]/10 px-3.5 py-1.5 rounded-full border border-[#14af81]/25 mb-4">
-            <Code2 className="w-3.5 h-3.5" />
-            <span>Engineering Manifesto</span>
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B0918] font-[var(--font-display)] max-w-2xl leading-tight mt-4">
-            How we build software — and why it matters.
-          </h2>
-        </div>
+  const root = useRef<HTMLElement>(null);
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {companyData.manifesto.map((principle, idx) => (
-            <motion.div
-              key={principle.number}
-              className="relative p-8 rounded-3xl bg-white border border-[#e8e6f0] shadow-[0_4px_30px_-8px_rgba(0,0,0,0.07)] overflow-hidden group hover:border-[#14af81]/30 hover:shadow-[0_12px_40px_-10px_rgba(20,175,129,0.12)] transition-all duration-300"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: idx * 0.12, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="absolute right-6 top-4 text-7xl font-black text-[#14af81]/[0.06] font-mono pointer-events-none select-none">
-                {principle.number}
+  useLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>("[data-principle]").forEach((el) => {
+          gsap.fromTo(el, { opacity: 0.25 }, { opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 80%", end: "top 50%", scrub: true } });
+          gsap.fromTo(
+            el.querySelector("[data-principle-num]"),
+            { xPercent: -14 },
+            { xPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 45%", scrub: true } }
+          );
+          gsap.from(el.querySelector("[data-principle-bar]"), {
+            scaleX: 0,
+            transformOrigin: "left",
+            duration: 1.2,
+            ease: "expo.out",
+            scrollTrigger: { trigger: el, start: "top 65%", once: true },
+          });
+        });
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={root} data-tone="ink" className="t-ink glow-depth relative overflow-hidden">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <div className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+        <GsapReveal>
+          <div data-reveal="heading" className="lg:w-2/3">
+            <Index n="04" tone="ink">
+              Engineering manifesto
+            </Index>
+            <Heading tone="ink" className="mt-6">
+              How we build software — and why it matters.
+            </Heading>
+          </div>
+        </GsapReveal>
+
+        <ol className="mt-14 lg:mt-20">
+          {companyData.manifesto.map((p) => (
+            <li key={p.number} data-principle className="grid grid-cols-1 gap-6 border-t border-rule-light py-10 lg:grid-cols-12 lg:items-end lg:py-14">
+              <p
+                data-principle-num
+                className="num-outline f-wide font-display text-[5.5rem] font-bold leading-none tracking-[-0.05em] text-paper/40 sm:text-[8rem] lg:col-span-4"
+              >
+                {p.number}
+              </p>
+              <div className="relative lg:col-span-7 lg:col-start-6">
+                <span data-principle-bar className="mb-5 block h-[2px] w-20 bg-em" aria-hidden />
+                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-em">Principle {p.number}</p>
+                <h3 className="f-semi mt-3 font-display text-2xl font-semibold tracking-tight text-paper sm:text-3xl">{p.title}</h3>
+                <p className="mt-4 max-w-xl leading-relaxed text-paper-soft">{p.description}</p>
               </div>
-              <div className="relative z-10 space-y-3">
-                <span className="text-[10px] font-mono text-[#14af81] font-bold tracking-widest uppercase">
-                  Principle {principle.number}
-                </span>
-                <h3 className="text-lg font-bold text-[#0B0918] font-[var(--font-display)] leading-snug">
-                  {principle.title}
-                </h3>
-                <p className="text-sm text-[#444256] leading-relaxed">{principle.description}</p>
-              </div>
-            </motion.div>
+            </li>
           ))}
-        </div>
+        </ol>
+        <div className="h-px bg-rule-light" aria-hidden />
       </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Movement 5: Company Pillars (Dark Section)                        */
+/*  06 · Pillars (mint)                                               */
 /* ------------------------------------------------------------------ */
 function PillarsSection() {
-  const icons = [
-    <Clock key="clock" className="w-5 h-5" />,
-    <Layers key="layers" className="w-5 h-5" />,
-    <Code2 key="code" className="w-5 h-5" />,
-    <ShieldCheck key="shield" className="w-5 h-5" />,
-  ];
+  const icons = [Clock, Layers, Code2, ShieldCheck];
 
   return (
-    <section className="py-28 px-6 max-w-7xl mx-auto border-t border-white/10">
-      <div className="mb-16">
-        <span className="text-xs font-mono uppercase tracking-widest text-[#18cb96] font-bold block mb-3">
-          03 // Why DevCraft
-        </span>
-        <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[var(--font-display)] max-w-3xl leading-tight">
-          The pillars that separate us from generic agencies.
-        </h2>
-      </div>
+    <section data-tone="mint" className="t-mint relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+        <div data-reveal="heading" className="lg:w-2/3">
+          <Index n="05" tone="mint">
+            Why DevCraft
+          </Index>
+          <Heading tone="mint" className="mt-6">
+            The pillars that separate us from generic agencies.
+          </Heading>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {companyData.pillars.map((pillar, idx) => (
-          <motion.div
-            key={pillar.title}
-            className="rounded-3xl border border-white/10 bg-[#090D18]/80 p-8 relative overflow-hidden hover:border-[#18cb96]/30 transition-all duration-300 group"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={{ y: -4 }}
-          >
-            <div className="absolute right-6 bottom-6 text-4xl font-black text-[#18cb96]/[0.06] font-mono pointer-events-none select-none uppercase">
-              {pillar.metric}
-            </div>
-
-            <div className="relative z-10 space-y-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#18cb96]/10 border border-[#18cb96]/20 flex items-center justify-center text-[#18cb96] mb-4">
-                {icons[idx] ?? icons[0]}
-              </div>
-              {pillar.tagline && (
-                <span className="text-[10px] font-mono text-[#52ffcb] uppercase tracking-widest font-bold">
-                  {pillar.tagline}
-                </span>
-              )}
-              <h3 className="text-xl font-bold text-white font-[var(--font-display)]">
-                {pillar.title}
-              </h3>
-              <p className="text-sm text-[#A4A2B2] leading-relaxed">{pillar.description}</p>
-
-              <div className="pt-3 flex items-center gap-2 text-xs font-mono text-[#18cb96] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <span className="w-8 h-px bg-[#18cb96] inline-block" />
-                <span>{pillar.metric}</span>
-              </div>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+        <div className="mt-16 grid grid-cols-1 border-t border-rule-strong md:grid-cols-2 lg:mt-24">
+          {companyData.pillars.map((pillar, idx) => {
+            const Icon = icons[idx] ?? icons[0];
+            return (
+              <article
+                key={pillar.title}
+                data-reveal
+                className={`group relative border-b border-rule-strong py-10 md:py-12 ${idx % 2 ? "md:border-l md:pl-10" : "md:pr-10"}`}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <span className="flex h-10 w-10 items-center justify-center border border-rule-strong text-ink transition-colors duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-em">
+                    <Icon className="h-5 w-5" aria-hidden />
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-char-soft">{pillar.metric}</span>
+                </div>
+                {pillar.tagline && (
+                  <p className="mt-8 font-mono text-[10.5px] uppercase tracking-[0.18em] text-char-soft">{pillar.tagline}</p>
+                )}
+                <h3 className="f-semi mt-3 font-display text-2xl font-semibold tracking-tight text-ink">{pillar.title}</h3>
+                <p className="mt-3 max-w-md leading-relaxed text-char">{pillar.description}</p>
+              </article>
+            );
+          })}
+        </div>
+      </GsapReveal>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Page Root                                                         */
+/*  Page                                                              */
 /* ------------------------------------------------------------------ */
 export default function AboutPage() {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#0B0918]">
+      <div className="relative">
         <ScrollProgressBar />
         <AboutHero />
-        <FollowTheSunSection />
+        <HubsSection />
+        <CycleSection />
         <TeamRosterSection />
         <ManifestoSection />
         <PillarsSection />
-        <div className="px-6 pb-28 max-w-7xl mx-auto border-t border-white/10 pt-16">
-          <ContactSection />
-        </div>
       </div>
     </MotionConfig>
   );

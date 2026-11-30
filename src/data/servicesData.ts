@@ -507,7 +507,7 @@ export const servicesData: ServiceDetail[] = [
     diagramImage: "/assets/maintenanceAndSupport1.png",
     mockupImage: "/assets/maintenanceAndSupport.png",
     overview:
-      "Software requires continuous care to stay fast, secure, and competitive. DevCraft's two-team delivery model in Sheffield, UK and Lahore, Pakistan provides round-the-clock follow-the-sun maintenance. We actively monitor your servers, apply security patches, manage cPanel and cloud hosting, and resolve issues before they impact your business.",
+      "Software requires continuous care to stay fast, secure, and competitive. DevCraft's two-team delivery model across the UK and Pakistan provides round-the-clock follow-the-sun maintenance. We actively monitor your servers, apply security patches, manage cPanel and cloud hosting, and resolve issues before they impact your business.",
     deliverables: [
       "24/7 Follow-the-Sun Uptime Monitoring & Rapid Incident Response",
       "Proactive Security Patching, Dependency Updates & Vulnerability Audits",
@@ -519,7 +519,7 @@ export const servicesData: ServiceDetail[] = [
       {
         name: "Two-Team 24/7 Follow-the-Sun Support",
         description:
-          "With teams in Sheffield, UK and Lahore, Pakistan, our support coverage runs continuously without overnight coverage gaps.",
+          "With teams in the UK and Pakistan, our support coverage runs continuously without overnight coverage gaps.",
         technologies: ["24/7 On-Call", "SLA Incident Command", "Follow-the-Sun"],
       },
       {

@@ -1,15 +1,18 @@
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { industriesData } from "@/data/industriesData";
-import { ArrowLeft, ArrowRight, CheckCircle2, Layers, ShieldCheck, Sparkles } from "lucide-react";
-import { ContactSection } from "@/components/sections/ContactSection";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { Heading, Index, Lead, RegMarks, Tag } from "@/components/ds";
+import { GsapReveal } from "@/components/motion/GsapReveal";
+import { SectorFrame } from "./SectorFrame";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
+
+const pad = (n: number) => String(n).padStart(2, "0");
 
 export async function generateStaticParams() {
   return industriesData.map((ind) => ({
@@ -30,130 +33,150 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function IndustryDetailPage({ params }: Props) {
   const { slug } = await params;
-  const industry = industriesData.find((i) => i.slug === slug);
+  const idx = industriesData.findIndex((i) => i.slug === slug);
+  const industry = industriesData[idx];
 
   if (!industry) {
     notFound();
   }
 
   return (
-    <div className="relative min-h-screen pt-32 pb-24 px-4 sm:px-6 max-w-6xl mx-auto">
-      {/* Top Breadcrumb */}
-      <div className="mb-8">
-        <Link
-          href="/industries"
-          className="inline-flex items-center gap-2 text-xs font-mono text-[#A4A2B2] hover:text-[#18CB96] transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to All Industries</span>
-        </Link>
-      </div>
-
-      {/* Header Banner */}
-      <div className="p-8 sm:p-14 rounded-3xl glass-panel border border-white/10 relative overflow-hidden mb-14 bg-[#0B0B10]/90">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#18CB96]/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#18CB96]/15 border border-[#18CB96]/30 text-[#18CB96] text-xs font-mono">
-            <Layers className="w-3 h-3" />
-            <span>Sector Architecture Blueprint</span>
+    <div className="relative overflow-x-clip">
+      {/* ---------- Hero · ink ---------- */}
+      <section data-tone="ink" className="t-ink glow-depth relative overflow-hidden pt-24 lg:pt-28">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12" stagger={0.08}>
+          <div className="flex items-center justify-between gap-4 border-b border-rule-light py-4 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-soft">
+            <Link href="/industries" className="inline-flex items-center gap-2 transition-colors hover:text-em">
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+              Back to all industries
+            </Link>
+            <span className="hidden sm:block">
+              Sector {pad(idx + 1)} / {pad(industriesData.length)}
+            </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight">
-            {industry.title} Software Development
-          </h1>
-
-          <p className="text-sm sm:text-base text-[#A4A2B2] leading-relaxed">
-            {industry.shortDesc}
-          </p>
-
-          <div className="pt-2 flex flex-wrap gap-2">
-            {industry.techStack.map((t) => (
-              <span
-                key={t}
-                className="text-xs font-mono px-3 py-1 rounded-md bg-white/5 text-[#80E2C5] border border-white/5"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Challenge vs DevCraft Approach */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-14">
-        <div className="p-8 rounded-3xl glass-panel border border-white/10 space-y-3">
-          <div className="text-xs font-mono uppercase text-[#ff8b8b] font-bold">
-            The Industry Problem
-          </div>
-          <h3 className="text-xl font-bold text-white">
-            Operational Drag &amp; Compliance Risks
-          </h3>
-          <p className="text-xs sm:text-sm text-[#A4A2B2] leading-relaxed">
-            {industry.clientProblem}
-          </p>
-        </div>
-
-        <div className="p-8 rounded-3xl glass-panel border border-[#18CB96]/30 bg-[#18CB96]/5 space-y-3">
-          <div className="text-xs font-mono uppercase text-[#18CB96] font-bold">
-            The DevCraft Solution
-          </div>
-          <h3 className="text-xl font-bold text-white">
-            Purpose-Built Scalable Architecture
-          </h3>
-          <p className="text-xs sm:text-sm text-[#d6d9ea] leading-relaxed">
-            {industry.devcraftApproach}
-          </p>
-        </div>
-      </div>
-
-      {/* Key Deliverables & Systems */}
-      <div className="p-8 sm:p-10 rounded-3xl glass-panel border border-white/10 mb-14">
-        <h3 className="text-xl font-bold text-white mb-6">
-          Architectural Capabilities for {industry.title}
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {industry.keySolutions.map((sol) => (
-            <div key={sol} className="p-4 rounded-2xl bg-white/5 border border-white/5 flex items-start gap-3">
-              <CheckCircle2 className="w-4 h-4 text-[#18CB96] shrink-0 mt-0.5" />
-              <span className="text-xs sm:text-sm text-[#d6d9ea] font-medium">{sol}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Related Products / Proof Points */}
-      <div className="p-8 sm:p-10 rounded-3xl glass-panel border border-white/10 mb-16">
-        <h3 className="text-xl font-bold text-white mb-2">
-          Shipped Proof in this Sector
-        </h3>
-        <p className="text-xs text-[#A4A2B2] mb-6">
-          Real live software platforms engineered by DevCraft operating in {industry.title.toLowerCase()}.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {industry.proofPoints.map((pp) => (
-            <div key={pp.name} className="p-6 rounded-2xl bg-[#0B0B10] border border-white/10 flex flex-col justify-between">
-              <div>
-                <h4 className="text-base font-bold text-white mb-1.5">{pp.name}</h4>
-                <p className="text-xs text-[#A4A2B2] leading-relaxed mb-4">
-                  {pp.description}
-                </p>
+          <div className="grid gap-12 pb-16 pt-10 lg:grid-cols-12 lg:gap-10 lg:pb-24 lg:pt-16">
+            <div className="min-w-0 lg:col-span-7">
+              <div data-reveal="heading">
+                <Index tone="ink">Sector architecture blueprint</Index>
+                <Heading as="h1" size="xl" tone="ink" className="mt-6">
+                  {industry.title} Software Development
+                </Heading>
               </div>
-              <Link
-                href={pp.link}
-                className="text-xs font-semibold text-[#18CB96] hover:text-[#4ED7AE] flex items-center gap-1"
-              >
-                <span>View Shipped Platform</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
+              <Lead tone="ink" className="mt-8 max-w-xl">
+                <span data-reveal className="block">
+                  {industry.shortDesc}
+                </span>
+              </Lead>
+              <div data-reveal className="mt-8 flex flex-wrap gap-2">
+                {industry.techStack.map((t) => (
+                  <Tag key={t} tone="ink">
+                    {t}
+                  </Tag>
+                ))}
+              </div>
             </div>
-          ))}
+            <div className="h-[320px] min-w-0 sm:h-[420px] lg:col-span-5 lg:h-auto lg:min-h-[460px]">
+              <SectorFrame src={industry.heroImage} alt={industry.title} slug={industry.slug} n={pad(idx + 1)} />
+            </div>
+          </div>
+        </GsapReveal>
+        <div className="relative mx-auto max-w-[1400px]">
+          <RegMarks className="text-paper-faint" />
         </div>
-      </div>
+      </section>
 
-      {/* Dual CTA */}
-      <ContactSection />
+      {/* ---------- Problem vs approach · paper ---------- */}
+      <section data-tone="paper" className="t-paper relative">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32" stagger={0.12}>
+          <div data-reveal="heading" className="lg:w-2/3">
+            <Index n="01">Problem / approach</Index>
+            <Heading className="mt-6">
+              What breaks in {industry.title.toLowerCase()}, and how we build around it.
+            </Heading>
+          </div>
+          <div className="mt-16 grid border-t border-rule-strong lg:mt-20 lg:grid-cols-2">
+            <div data-reveal className="py-10 lg:pr-12">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-char-faint">The industry problem</p>
+              <h2 className="f-semi mt-4 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+                Operational Drag &amp; Compliance Risks
+              </h2>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-char-soft md:text-[1.075rem]">{industry.clientProblem}</p>
+            </div>
+            <div data-reveal className="relative border-t border-rule-strong py-10 lg:border-l lg:border-t-0 lg:pl-12">
+              <span className="absolute -top-px left-0 h-[2px] w-24 bg-em lg:-left-px lg:top-0 lg:h-24 lg:w-[2px]" aria-hidden />
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-pine">The DevCraft solution</p>
+              <h2 className="f-semi mt-4 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+                Purpose-Built Scalable Architecture
+              </h2>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-char md:text-[1.075rem]">{industry.devcraftApproach}</p>
+            </div>
+          </div>
+        </GsapReveal>
+      </section>
+
+      {/* ---------- Capabilities · night ---------- */}
+      <section data-tone="night" className="t-night glow-depth relative overflow-hidden">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto grid max-w-[1400px] gap-12 px-5 py-24 sm:px-8 lg:grid-cols-12 lg:px-12 lg:py-32" stagger={0.07}>
+          <div data-reveal="heading" className="lg:col-span-5">
+            <Index n="02" tone="night">
+              Capabilities
+            </Index>
+            <Heading tone="night" size="md" className="mt-6">
+              Architectural Capabilities for {industry.title}
+            </Heading>
+          </div>
+          <ol className="border-t border-rule-light lg:col-span-7">
+            {industry.keySolutions.map((sol, i) => (
+              <li key={sol} data-reveal className="grid grid-cols-[3.5rem_1fr] items-baseline border-b border-rule-light py-6 sm:grid-cols-[5rem_1fr]">
+                <span className="num-outline f-wide font-display text-3xl font-bold leading-none text-paper/60 sm:text-4xl">{pad(i + 1)}</span>
+                <span className="f-semi font-display text-lg font-medium leading-snug text-paper sm:text-xl">{sol}</span>
+              </li>
+            ))}
+          </ol>
+        </GsapReveal>
+      </section>
+
+      {/* ---------- Proof · mint ---------- */}
+      <section data-tone="mint" className="t-mint relative">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32" stagger={0.08}>
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div data-reveal="heading" className="lg:col-span-7">
+              <Index n="03" tone="mint">
+                Shipped proof
+              </Index>
+              <Heading tone="mint" className="mt-6">
+                Shipped Proof in this Sector
+              </Heading>
+            </div>
+            <Lead tone="mint" className="self-end lg:col-span-4 lg:col-start-9">
+              Real live software platforms engineered by DevCraft operating in {industry.title.toLowerCase()}.
+            </Lead>
+          </div>
+          <ul className="mt-14 border-t border-rule-strong lg:mt-20">
+            {industry.proofPoints.map((pp, i) => (
+              <li key={pp.name} data-reveal className="border-b border-rule-strong">
+                <Link
+                  href={pp.link}
+                  className="wipe group grid gap-3 px-1 py-7 sm:grid-cols-12 sm:items-center sm:gap-6 sm:px-4"
+                >
+                  <span className="font-mono text-[11px] tracking-[0.2em] text-char-faint group-hover:text-ink sm:col-span-1">{pad(i + 1)}</span>
+                  <span className="f-semi font-display text-xl font-semibold tracking-tight text-ink sm:col-span-4 sm:text-2xl">{pp.name}</span>
+                  <span className="text-sm leading-relaxed text-char-soft group-hover:text-ink sm:col-span-5">{pp.description}</span>
+                  <span className="flex items-center gap-1.5 text-sm font-semibold text-ink sm:col-span-2 sm:justify-end">
+                    View shipped platform
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </GsapReveal>
+      </section>
     </div>
   );
 }

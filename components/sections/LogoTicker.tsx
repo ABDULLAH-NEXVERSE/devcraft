@@ -26,16 +26,17 @@ export const LogoTicker: React.FC = () => {
   const displayPartners = [...partners, ...partners];
 
   return (
-    <section className="mt-20 py-8 md:mt-28 overflow-hidden">
-      <p className="mx-auto mb-5 max-w-7xl px-6 text-xs font-mono uppercase tracking-wider text-[var(--ink-soft)]">
-        Organisations we&apos;ve worked with
+    <section className="t-ink overflow-hidden">
+      <div className="mx-auto flex max-w-[1400px] flex-col border-y border-rule-light lg:flex-row lg:items-center">
+      <p className="shrink-0 px-5 pt-8 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-soft sm:px-8 lg:border-r lg:border-rule-light lg:px-12 lg:py-10">
+        <span className="text-em">[C]</span> Built for
       </p>
-      <div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+      <div className="relative flex-1 overflow-hidden py-8 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] lg:py-10">
         <div className="flex w-max animate-marquee items-center gap-16 whitespace-nowrap">
           {displayPartners.map((p, i) => (
             <div
               key={`${p.name}-${i}`}
-              className="flex items-center opacity-50 transition-opacity duration-300 hover:opacity-90"
+              className="flex items-center opacity-40 transition-opacity duration-300 hover:opacity-85"
             >
               <img
                 src={p.logo}
@@ -49,6 +50,7 @@ export const LogoTicker: React.FC = () => {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </section>
   );

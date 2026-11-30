@@ -1,10 +1,9 @@
 import React from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { faqData } from "@/data/faqData";
-import { CheckCircle2, ArrowRight, HelpCircle } from "lucide-react";
-import { ScrollReveal, ScrollStaggerContainer, ScrollStaggerItem } from "@/components/motion/ScrollReveal";
-import { PricingFaqAccordion } from "@/components/sections/PricingFaqAccordion";
+import { Check } from "lucide-react";
+import { Btn, Heading, Index, Lead, RegMarks, Scramble } from "@/components/ds";
+import { GsapReveal } from "@/components/motion/GsapReveal";
+import { FaqAccordion } from "./FaqAccordion";
 
 export const metadata = {
   title: "Pricing & Engagement Models | DevCraft",
@@ -12,123 +11,158 @@ export const metadata = {
     "Transparent pricing for automation products, rapid MVP sprints, embedded squads, and enterprise architecture. Starter £200/yr, Premier £400/yr.",
 };
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/*
+ * Pricing — "Assembled".
+ * ink hero (price index) -> paper tier comparison (hairline columns)
+ * -> mint FAQ -> [footer: forest CTA + ink]
+ */
 export default function PricingPage() {
   const { pricingTiers, faqs, headline, subheadline } = faqData;
 
   return (
-    <div className="relative min-h-screen pt-32 pb-24 px-4 sm:px-6 max-w-7xl mx-auto">
-      {/* Background glow */}
-      <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[750px] h-[380px] bg-[#18CB96]/10 blur-[160px] rounded-full pointer-events-none -z-10" />
-
-      {/* Header */}
-      <ScrollReveal direction="up" distance={30} duration={0.6}>
-        <div className="text-center max-w-4xl mx-auto mb-20">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#18CB96]/10 border border-[#18CB96]/25 text-[#18CB96] text-xs font-mono mb-4">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Pricing &amp; Engagement</span>
+    <div className="relative overflow-x-clip">
+      {/* ------------------------------ HERO ------------------------------ */}
+      <section data-tone="ink" className="t-ink glow-depth relative overflow-hidden pt-24 lg:pt-28">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+          <div className="flex items-center justify-between border-b border-rule-light py-4 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-soft">
+            <Scramble text="DevCraft / Pricing" />
+            <span className="hidden sm:inline">
+              <Scramble text={`${pad(pricingTiers.length)} ways to work with us`} />
+            </span>
           </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6">
-            {headline}
-          </h1>
-          <p className="text-base sm:text-lg text-[#A4A2B2] leading-relaxed max-w-3xl mx-auto">
-            {subheadline}
-          </p>
-        </div>
-      </ScrollReveal>
 
-      {/* Pricing Tiers */}
-      <ScrollStaggerContainer staggerDelay={0.1} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-24">
-        {pricingTiers.map((tier) => (
-          <ScrollStaggerItem key={tier.id} className="h-full">
-            <div className={`p-8 rounded-3xl border flex flex-col justify-between h-full transition-all cutout-corner ${
-              tier.popular
-                ? "glass-panel border-[#18CB96] bg-[#18CB96]/5 shadow-[0_0_30px_rgba(24,203,150,0.15)]"
-                : "glass-panel border-white/10 bg-[#0B0B10]"
-            }`}>
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-mono uppercase text-[#18CB96] font-semibold tracking-wider">
-                    {tier.name}
-                  </span>
-                  {tier.badge && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#18CB96]/15 text-[#18CB96] border border-[#18CB96]/20">
-                      {tier.badge}
-                    </span>
-                  )}
-                </div>
-
-                 <div className="mb-4">
-                  <span className="text-3xl sm:text-4xl font-display font-extrabold text-white font-mono">{tier.price}</span>
-                  <span className="text-xs text-[#A4A2B2] ml-2">{tier.cadence}</span>
-                </div>
-
-                <p className="text-xs sm:text-sm font-body text-[#A4A2B2] leading-relaxed mb-6">
-                  {tier.description}
-                </p>
-
-                <ul className="space-y-2.5 mb-8">
-                  {tier.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-xs text-[#A4A2B2]">
-                      <CheckCircle2 className="w-4 h-4 text-[#18CB96] shrink-0 mt-0.5" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <Link
-                href={tier.ctaHref}
-                className={`w-full py-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
-                  tier.popular
-                    ? "bg-[#18CB96] text-[#0B0B10] hover:bg-[#14AF81] shadow-[0_0_20px_rgba(24,203,150,0.3)]"
-                    : "bg-white/10 text-white hover:bg-white/15 border border-white/10"
-                }`}
-              >
-                <span>{tier.ctaLabel}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+          <div className="grid gap-10 pb-14 pt-12 lg:grid-cols-12 lg:pb-20 lg:pt-20">
+            <div className="lg:col-span-8" data-reveal="heading">
+              <Index n="00" tone="ink">
+                Pricing &amp; Engagement
+              </Index>
+              <Heading as="h1" size="xl" tone="ink" className="mt-6">
+                {headline}
+              </Heading>
             </div>
-          </ScrollStaggerItem>
-        ))}
-      </ScrollStaggerContainer>
-
-      {/* FAQ Accordion */}
-      <ScrollReveal direction="up" distance={30} duration={0.6}>
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#18CB96]/10 border border-[#18CB96]/25 text-[#18CB96] text-xs font-mono mb-4">
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>Frequently Asked Questions</span>
+            <div className="self-end lg:col-span-4" data-reveal>
+              <Lead tone="ink">{subheadline}</Lead>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-white">
-              Clarity Before <span className="text-gradient-emerald">Commitment.</span>
-            </h2>
           </div>
 
-          <PricingFaqAccordion faqs={faqs} />
-        </div>
-      </ScrollReveal>
-
-      {/* Bottom CTA */}
-      <ScrollReveal direction="up" distance={30} duration={0.6}>
-        <div className="text-center p-12 rounded-3xl glass-panel border border-[#18CB96]/30 relative overflow-hidden mt-20">
-          <div className="relative z-10 max-w-xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3">
-              Need a Custom Engagement Model?
-            </h2>
-            <p className="text-xs sm:text-sm text-[#A4A2B2] mb-6">
-              Every enterprise engagement is unique. Let&apos;s discuss your specific requirements and craft a tailored proposal.
-            </p>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-semibold bg-[#18CB96] text-[#0B0B10] hover:bg-[#14AF81] transition-all shadow-[0_0_20px_rgba(24,203,150,0.3)]"
-            >
-              <span>Discuss Custom Requirements</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+          {/* price index — jump to a tier */}
+          <div className="overflow-hidden border-t border-rule-light">
+            <div className="-ml-px grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+              {pricingTiers.map((t, i) => (
+                <a
+                  key={t.id}
+                  href={`#${t.id}`}
+                  data-reveal
+                  className={`group relative block border-b border-l border-rule-light px-4 py-6 transition-colors duration-300 hover:bg-paper/[0.04] lg:px-6 lg:py-8 ${
+                    i === pricingTiers.length - 1 ? "col-span-2 sm:col-span-1" : ""
+                  }`}
+                >
+                  {t.popular && <span className="absolute inset-x-0 top-0 h-[2px] bg-em" aria-hidden />}
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper-faint">
+                    {pad(i + 1)} / {t.name}
+                  </p>
+                  <p className="f-wide mt-3 font-display text-3xl font-semibold tracking-tight text-paper sm:text-4xl">{t.price}</p>
+                  <p className="mt-1.5 text-xs leading-snug text-paper-soft">{t.cadence}</p>
+                </a>
+              ))}
+            </div>
           </div>
+        </GsapReveal>
+        <div className="relative mx-auto max-w-[1400px]">
+          <RegMarks className="text-paper-faint" />
         </div>
-      </ScrollReveal>
+      </section>
+
+      {/* ------------------------- TIER COMPARISON ------------------------- */}
+      <section data-tone="paper" className="t-paper relative">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32" stagger={0.08}>
+          <div data-reveal="heading">
+            <Index n="01">Tiers</Index>
+          </div>
+
+          <div className="mt-10 overflow-hidden border-y border-rule-strong">
+            <div className="-ml-px grid sm:grid-cols-2 xl:grid-cols-5">
+              {pricingTiers.map((tier, i) => (
+                <article
+                  key={tier.id}
+                  id={tier.id}
+                  data-reveal
+                  className={`relative flex scroll-mt-28 flex-col border-b border-l border-rule-strong px-5 pb-8 pt-9 xl:border-b-0 xl:px-6 ${
+                    tier.popular ? "bg-mint/35" : ""
+                  }`}
+                >
+                  {tier.popular && <span className="absolute inset-x-0 top-0 h-[3px] bg-em" aria-hidden />}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-char-faint">{pad(i + 1)}</span>
+                    {tier.badge && (
+                      <span
+                        className={`inline-flex items-center px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] ${
+                          tier.popular ? "bg-em text-ink" : "border border-rule-strong text-char-soft"
+                        }`}
+                      >
+                        {tier.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="f-semi mt-6 min-h-[3.5rem] font-display text-xl font-semibold leading-tight tracking-tight text-ink">{tier.name}</h2>
+
+                  <div className="mt-4 border-t border-rule pt-5">
+                    <p className="f-wide font-display text-4xl font-semibold tracking-[-0.03em] text-ink">{tier.price}</p>
+                    <p className="mt-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-char-faint">{tier.cadence}</p>
+                  </div>
+
+                  <p className="mt-5 text-sm leading-relaxed text-char-soft">{tier.description}</p>
+
+                  <ul className="mt-6 flex-1 space-y-2.5 border-t border-rule pt-6">
+                    {tier.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2.5 text-[13px] leading-snug text-char">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine" strokeWidth={2.5} aria-hidden />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-8">
+                    <Btn
+                      href={tier.ctaHref}
+                      kind={tier.popular ? "em" : "line"}
+                      tone="paper"
+                      className="w-full justify-between text-[13px] [&>span:first-child]:px-4"
+                    >
+                      {tier.ctaLabel}
+                    </Btn>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </GsapReveal>
+      </section>
+
+      {/* ------------------------------ FAQ ------------------------------ */}
+      <section data-tone="mint" className="t-mint relative">
+        <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+        <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32" stagger={0.06}>
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-8" data-reveal="heading">
+              <Index n="02" tone="mint">
+                Frequently Asked Questions
+              </Index>
+              <Heading tone="mint" className="mt-6">
+                Clarity before commitment.
+              </Heading>
+            </div>
+          </div>
+          <div className="mt-14 lg:mt-20">
+            <FaqAccordion faqs={faqs} />
+          </div>
+        </GsapReveal>
+      </section>
     </div>
   );
 }

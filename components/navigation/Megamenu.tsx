@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { servicesData } from "@/data/servicesData";
 import { industriesData } from "@/data/industriesData";
+import { Logo } from "@/components/brand/Logo";
 
 interface ServiceMenuItem {
   slug: string;
@@ -36,26 +37,48 @@ interface ServiceMenuItem {
 }
 
 const serviceIcons: Record<string, React.ReactNode> = {
-  "web-development": <Globe className="w-5 h-5 text-[#18CB96]" />,
-  "mobile-app-development": <Smartphone className="w-5 h-5 text-[#4ED7AE]" />,
-  "custom-software-development": <Cpu className="w-5 h-5 text-[#18CB96]" />,
-  "ecommerce-development": <ShoppingBag className="w-5 h-5 text-[#80E2C5]" />,
-  "ui-ux-design": <Layout className="w-5 h-5 text-[#18CB96]" />,
-  "ai-ml-solutions": <Sparkles className="w-5 h-5 text-[#4ED7AE]" />,
-  "maintenance-support": <ShieldCheck className="w-5 h-5 text-[#18CB96]" />,
+  "web-development": <Globe className="w-5 h-5 text-accent-ink" />,
+  "mobile-app-development": <Smartphone className="w-5 h-5 text-accent-ink" />,
+  "custom-software-development": <Cpu className="w-5 h-5 text-accent-ink" />,
+  "ecommerce-development": <ShoppingBag className="w-5 h-5 text-accent-ink" />,
+  "ui-ux-design": <Layout className="w-5 h-5 text-accent-ink" />,
+  "ai-ml-solutions": <Sparkles className="w-5 h-5 text-accent-ink" />,
+  "maintenance-support": <ShieldCheck className="w-5 h-5 text-accent-ink" />,
 };
 
 const industryIcons: Record<string, React.ReactNode> = {
-  "logistics-delivery": <Truck className="w-4 h-4 text-[#18CB96]" />,
-  "procurement-compliance": <ShieldCheck className="w-4 h-4 text-[#4ED7AE]" />,
-  "ecommerce-retail": <ShoppingBag className="w-4 h-4 text-[#80E2C5]" />,
-  "fintech": <CreditCard className="w-4 h-4 text-[#18CB96]" />,
-  "healthcare": <Activity className="w-4 h-4 text-[#4ED7AE]" />,
+  "logistics-delivery": <Truck className="w-4 h-4 text-accent-ink" />,
+  "procurement-compliance": <ShieldCheck className="w-4 h-4 text-accent-ink" />,
+  "ecommerce-retail": <ShoppingBag className="w-4 h-4 text-accent-ink" />,
+  "fintech": <CreditCard className="w-4 h-4 text-accent-ink" />,
+  "healthcare": <Activity className="w-4 h-4 text-accent-ink" />,
 };
 
 export const Megamenu: React.FC = () => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+  // Switch to dark glass while a deep/forest band is under the bar.
+  const [onDark, setOnDark] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      // Look *through* the floating bar at whatever section sits behind it.
+      const under = document.elementsFromPoint(window.innerWidth / 2, 44).find((n) => !n.closest("header"));
+      setOnDark(!!under?.closest(".t-ink, .t-night, .t-forest, .t-char, .t-jet, .t-em, .ds-deep, .ds-forest"));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   // Derive dynamic services list from data
   const servicesList: ServiceMenuItem[] = servicesData.map((s) => ({
@@ -63,7 +86,7 @@ export const Megamenu: React.FC = () => {
     title: s.title,
     shortDesc: s.shortDesc,
     href: `/services/${s.slug}`,
-    icon: serviceIcons[s.slug] || <Code2 className="w-5 h-5 text-[#18CB96]" />,
+    icon: serviceIcons[s.slug] || <Code2 className="w-5 h-5 text-accent-ink" />,
     badge: s.badge,
     heroImage: s.heroImage,
     metric: s.metrics[0] ? `${s.metrics[0].value} ${s.metrics[0].label}` : "Production Ready",
@@ -73,25 +96,20 @@ export const Megamenu: React.FC = () => {
   const [hoveredIndustry, setHoveredIndustry] = useState(industriesData[0]);
 
   return (
-    <header className="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 pointer-events-none">
-      <nav className="glass-panel w-full max-w-7xl rounded-full px-5 sm:px-6 py-2.5 flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 border border-white/[0.09] bg-[#07070A]/85 backdrop-blur-2xl pointer-events-auto">
+    <header data-dark={onDark && !mobileOpen} className="group/nav fixed top-3 left-0 right-0 z-50 flex justify-center px-3 sm:px-6 pointer-events-none">
+      <nav className="w-full max-w-[1400px] rounded-[4px] pl-4 pr-2 sm:pl-6 py-2 flex items-center justify-between shadow-[0_14px_40px_-22px_rgb(5_10_9/0.45)] transition-colors duration-300 border border-rule bg-paper/80 backdrop-blur-xl backdrop-saturate-150 pointer-events-auto group-data-[dark=true]/nav:bg-jet/70 group-data-[dark=true]/nav:border-rule-light">
         {/* Brand Logo with subtle hover halo */}
         <Link href="/" className="flex items-center group transition-transform duration-300 hover:scale-[1.02]">
-          <div className="relative w-32 h-10 sm:w-40 sm:h-12 flex items-center justify-center">
-            <Image
-              src="/newlogo.png"
-              alt="DevCraft"
-              width={148}
-              height={48}
-              className="object-contain drop-shadow-[0_0_12px_rgba(24,203,150,0.35)]"
-              priority
-            />
+          <div className="relative h-8 w-[118px] sm:h-9 sm:w-[150px]">
+            {/* the real logo: grey letters on light, off-white letters on dark bands */}
+            <Logo tone="light" className="absolute inset-0 h-full w-full transition-opacity duration-300 group-data-[dark=true]/nav:opacity-0" />
+            <Logo tone="dark" title="" className="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-300 group-data-[dark=true]/nav:opacity-100" />
           </div>
         </Link>
 
 
         {/* Desktop Navigation Links */}
-        <div className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#A4A2B2]">
+        <div className="hidden lg:flex items-center gap-7 text-sm font-medium text-ink-soft transition-colors group-data-[dark=true]/nav:text-on-deep-soft">
           {/* Services Megamenu */}
           <div
             className="relative"
@@ -100,9 +118,9 @@ export const Megamenu: React.FC = () => {
           >
             <Link
               href="/services"
-              className="flex items-center hover:text-white transition-colors py-2 rounded-full"
+              className="flex items-center hover:text-ink transition-colors py-2 rounded-full group-data-[dark=true]/nav:hover:text-em"
             >
-              <span className="hover:text-white transition-colors">Services</span>
+              <span className="hover:text-ink transition-colors">Services</span>
             </Link>
 
             <AnimatePresence>
@@ -112,7 +130,7 @@ export const Megamenu: React.FC = () => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.98 }}
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[820px] max-w-[95vw] p-5 rounded-3xl glass-panel-elevated shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85)] border border-white/[0.1] bg-[#0A0910]/98"
+                  className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[820px] max-w-[95vw] p-5 rounded-md shadow-[0_30px_70px_-25px_rgb(5_10_9/0.4)] border border-line bg-paper/95 backdrop-blur-xl"
                 >
                   <div className="grid grid-cols-12 gap-6 items-stretch">
                     {/* Left Column: Services list — clean, large, focused service names */}
@@ -124,17 +142,17 @@ export const Megamenu: React.FC = () => {
                             key={item.slug}
                             href={item.href}
                             onMouseEnter={() => setHoveredService(item)}
-                            className={`flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl transition-all duration-200 group ${
+                            className={`flex items-center gap-3.5 px-3.5 py-2.5 rounded-[3px] transition-all duration-200 group ${
                               isHovered
-                                ? "bg-white/[0.08] text-white"
-                                : "text-[#A4A2B2] hover:bg-white/[0.04] hover:text-white"
+                                ? "bg-em-wash text-ink"
+                                : "text-ink-soft hover:bg-em-wash hover:text-ink"
                             }`}
                           >
                             <div
                               className={`p-2 rounded-lg transition-colors shrink-0 ${
                                 isHovered
-                                  ? "bg-[#18CB96]/20 text-[#18CB96]"
-                                  : "bg-white/5 text-[#7E7C90] group-hover:text-white"
+                                  ? "bg-accent/15 text-accent-ink"
+                                  : "bg-ink/5 text-ink-faint group-hover:text-ink"
                               }`}
                             >
                               {item.icon}
@@ -143,7 +161,7 @@ export const Megamenu: React.FC = () => {
                               {item.title}
                             </span>
                             {isHovered && (
-                              <ArrowRight className="w-3.5 h-3.5 text-[#18CB96] shrink-0" />
+                              <ArrowRight className="w-3.5 h-3.5 text-accent-ink shrink-0" />
                             )}
                           </Link>
                         );
@@ -151,9 +169,9 @@ export const Megamenu: React.FC = () => {
                     </div>
 
                     {/* Right Column: Large focused preview image & explore action */}
-                    <div className="col-span-6 rounded-2xl overflow-hidden border border-white/[0.08] bg-[#12111A] p-4 flex flex-col justify-between">
+                    <div className="col-span-6 rounded-2xl overflow-hidden border border-line bg-paper p-4 flex flex-col justify-between">
                       {/* Large Main Focus Preview Image */}
-                      <div className="relative w-full h-56 sm:h-64 rounded-xl overflow-hidden bg-[#0B0B10] shadow-lg">
+                      <div className="relative w-full h-56 sm:h-64 rounded-[3px] overflow-hidden bg-forest shadow-lg">
                         <AnimatePresence mode="wait">
                           <motion.div
                             key={hoveredService.slug}
@@ -170,7 +188,7 @@ export const Megamenu: React.FC = () => {
                               sizes="420px"
                               className="object-cover"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#12111A] via-transparent to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-paper/60 via-transparent to-transparent" />
                           </motion.div>
                         </AnimatePresence>
                       </div>
@@ -184,10 +202,10 @@ export const Megamenu: React.FC = () => {
                             exit={{ opacity: 0, y: -6 }}
                             transition={{ duration: 0.18 }}
                           >
-                            <h3 className="text-base sm:text-lg font-bold text-white leading-tight">
+                            <h3 className="text-base sm:text-lg font-bold text-ink leading-tight">
                               {hoveredService.title}
                             </h3>
-                            <p className="text-xs text-[#A4A2B2] line-clamp-2 mt-1 leading-relaxed">
+                            <p className="text-xs text-ink-soft line-clamp-2 mt-1 leading-relaxed">
                               {hoveredService.shortDesc}
                             </p>
                           </motion.div>
@@ -196,7 +214,7 @@ export const Megamenu: React.FC = () => {
 
                       <Link
                         href={hoveredService.href}
-                        className="btn-primary-halo w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer mt-2"
+                        className="w-full py-3 rounded-[2px] bg-jet text-paper hover:bg-em hover:text-jet transition-colors text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer mt-2"
                       >
                         <span>Explore Service</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -216,7 +234,7 @@ export const Megamenu: React.FC = () => {
           >
             <Link
               href="/industries"
-              className="flex items-center hover:text-white transition-colors py-2 focus-ring-emerald rounded-full"
+              className="flex items-center hover:text-ink transition-colors py-2 focus-ring-emerald rounded-full group-data-[dark=true]/nav:hover:text-em"
             >
               <span>Industries</span>
             </Link>
@@ -228,7 +246,7 @@ export const Megamenu: React.FC = () => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.98 }}
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[820px] max-w-[95vw] p-5 rounded-3xl glass-panel-elevated shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85)] border border-white/[0.1] bg-[#0A0910]/98"
+                  className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[820px] max-w-[95vw] p-5 rounded-md shadow-[0_30px_70px_-25px_rgb(5_10_9/0.4)] border border-line bg-paper/95 backdrop-blur-xl"
                 >
                   <div className="grid grid-cols-12 gap-6 items-stretch">
                     {/* Left Column: Industries list — clean, large, focused industry names */}
@@ -240,26 +258,26 @@ export const Megamenu: React.FC = () => {
                             key={ind.slug}
                             href={`/industries/${ind.slug}`}
                             onMouseEnter={() => setHoveredIndustry(ind)}
-                            className={`flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl transition-all duration-200 group ${
+                            className={`flex items-center gap-3.5 px-3.5 py-2.5 rounded-[3px] transition-all duration-200 group ${
                               isHovered
-                                ? "bg-white/[0.08] text-white"
-                                : "text-[#A4A2B2] hover:bg-white/[0.04] hover:text-white"
+                                ? "bg-em-wash text-ink"
+                                : "text-ink-soft hover:bg-em-wash hover:text-ink"
                             }`}
                           >
                             <div
                               className={`p-2 rounded-lg transition-colors shrink-0 ${
                                 isHovered
-                                  ? "bg-[#18CB96]/20 text-[#18CB96]"
-                                  : "bg-white/5 text-[#7E7C90] group-hover:text-white"
+                                  ? "bg-accent/15 text-accent-ink"
+                                  : "bg-ink/5 text-ink-faint group-hover:text-ink"
                               }`}
                             >
-                              {industryIcons[ind.slug] || <Layers className="w-4 h-4 text-[#18CB96]" />}
+                              {industryIcons[ind.slug] || <Layers className="w-4 h-4 text-accent-ink" />}
                             </div>
                             <span className="text-sm sm:text-[15px] font-semibold flex-1 leading-snug">
                               {ind.title}
                             </span>
                             {isHovered && (
-                              <ArrowRight className="w-3.5 h-3.5 text-[#18CB96] shrink-0" />
+                              <ArrowRight className="w-3.5 h-3.5 text-accent-ink shrink-0" />
                             )}
                           </Link>
                         );
@@ -267,9 +285,9 @@ export const Megamenu: React.FC = () => {
                     </div>
 
                     {/* Right Column: Large focused preview image & explore action */}
-                    <div className="col-span-6 rounded-2xl overflow-hidden border border-white/[0.08] bg-[#12111A] p-4 flex flex-col justify-between">
+                    <div className="col-span-6 rounded-2xl overflow-hidden border border-line bg-paper p-4 flex flex-col justify-between">
                       {/* Large Main Focus Preview Image */}
-                      <div className="relative w-full h-56 sm:h-64 rounded-xl overflow-hidden bg-[#0B0B10] shadow-lg">
+                      <div className="relative w-full h-56 sm:h-64 rounded-[3px] overflow-hidden bg-forest shadow-lg">
                         <AnimatePresence mode="wait">
                           <motion.div
                             key={hoveredIndustry.slug}
@@ -286,7 +304,7 @@ export const Megamenu: React.FC = () => {
                               sizes="420px"
                               className="object-cover"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#12111A] via-transparent to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-paper/60 via-transparent to-transparent" />
                           </motion.div>
                         </AnimatePresence>
                       </div>
@@ -300,10 +318,10 @@ export const Megamenu: React.FC = () => {
                             exit={{ opacity: 0, y: -6 }}
                             transition={{ duration: 0.18 }}
                           >
-                            <h3 className="text-base sm:text-lg font-bold text-white leading-tight">
+                            <h3 className="text-base sm:text-lg font-bold text-ink leading-tight">
                               {hoveredIndustry.title}
                             </h3>
-                            <p className="text-xs text-[#A4A2B2] line-clamp-2 mt-1 leading-relaxed">
+                            <p className="text-xs text-ink-soft line-clamp-2 mt-1 leading-relaxed">
                               {hoveredIndustry.shortDesc}
                             </p>
                           </motion.div>
@@ -312,7 +330,7 @@ export const Megamenu: React.FC = () => {
 
                       <Link
                         href={`/industries/${hoveredIndustry.slug}`}
-                        className="btn-primary-halo w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer mt-2"
+                        className="w-full py-3 rounded-[2px] bg-jet text-paper hover:bg-em hover:text-jet transition-colors text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer mt-2"
                       >
                         <span>Explore Industry</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -327,31 +345,31 @@ export const Megamenu: React.FC = () => {
           {/* Products link */}
           <Link
             href="/products"
-            className="hover:text-white transition-colors flex items-center gap-1.5 focus-ring-emerald rounded-full"
+            className="hover:text-ink transition-colors flex items-center gap-1.5 focus-ring-emerald rounded-full group-data-[dark=true]/nav:hover:text-em"
           >
             <span>Products</span>
-            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#18CB96]/15 text-[#18CB96] border border-[#18CB96]/20">
+            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-accent/15 text-accent-ink border border-accent/25">
               Live
             </span>
           </Link>
 
           {/* Work / Portfolio */}
-          <Link href="/work" className="hover:text-white transition-colors focus-ring-emerald rounded-full">
+          <Link href="/work" className="hover:text-ink transition-colors focus-ring-emerald rounded-full group-data-[dark=true]/nav:hover:text-em">
             Work
           </Link>
 
           {/* Technologies */}
-          <Link href="/technologies" className="hover:text-white transition-colors focus-ring-emerald rounded-full">
+          <Link href="/technologies" className="hover:text-ink transition-colors focus-ring-emerald rounded-full group-data-[dark=true]/nav:hover:text-em">
             Technologies
           </Link>
 
           {/* About Us */}
-          <Link href="/about" className="hover:text-white transition-colors focus-ring-emerald rounded-full">
+          <Link href="/about" className="hover:text-ink transition-colors focus-ring-emerald rounded-full group-data-[dark=true]/nav:hover:text-em">
             About Us
           </Link>
 
           {/* Contact */}
-          <Link href="/contact" className="hover:text-white transition-colors focus-ring-emerald rounded-full">
+          <Link href="/contact" className="hover:text-ink transition-colors focus-ring-emerald rounded-full group-data-[dark=true]/nav:hover:text-em">
             Contact
           </Link>
         </div>
@@ -360,7 +378,7 @@ export const Megamenu: React.FC = () => {
         <div className="flex items-center gap-3">
           <Link
             href="/contact?type=quote"
-            className="btn-primary-halo px-5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer group"
+            className="px-5 py-3 rounded-[2px] text-xs font-bold uppercase tracking-[0.08em] bg-jet text-paper hover:bg-em hover:text-jet transition-colors group-data-[dark=true]/nav:bg-em group-data-[dark=true]/nav:text-jet group-data-[dark=true]/nav:hover:bg-paper flex items-center gap-1.5 cursor-pointer group"
           >
             <span>Get a Quote</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-200" />
@@ -369,7 +387,7 @@ export const Megamenu: React.FC = () => {
           {/* Mobile Hamburger */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 rounded-full bg-white/5 text-white hover:bg-white/10 transition-colors"
+            className="lg:hidden p-2.5 rounded-[2px] bg-char/5 text-jet hover:bg-char/10 transition-colors group-data-[dark=true]/nav:bg-paper/10 group-data-[dark=true]/nav:text-paper"
             aria-label="Toggle navigation menu"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -384,10 +402,10 @@ export const Megamenu: React.FC = () => {
             initial={{ opacity: 0, y: -15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -15 }}
-            className="lg:hidden absolute top-20 left-4 right-4 glass-panel rounded-3xl p-6 shadow-2xl border border-white/15 bg-[#0B0B10]/95 max-h-[80vh] overflow-y-auto no-scrollbar"
+            className="lg:hidden absolute top-20 left-4 right-4 rounded-md p-6 shadow-[0_30px_70px_-25px_rgb(5_10_9/0.45)] border border-line bg-paper/95 backdrop-blur-xl max-h-[80vh] overflow-y-auto no-scrollbar"
           >
             <div className="flex flex-col gap-4">
-              <div className="text-[11px] font-mono uppercase text-[#18CB96] tracking-wider">
+              <div className="text-[11px] font-mono uppercase text-accent-ink tracking-wider">
                 Services
               </div>
               <div className="grid grid-cols-1 gap-2">
@@ -396,17 +414,17 @@ export const Megamenu: React.FC = () => {
                     key={item.slug}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 text-xs font-medium text-white hover:text-[#18CB96] p-1.5 rounded-xl hover:bg-white/5"
+                    className="flex items-center gap-3 text-xs font-medium text-ink hover:text-accent-ink p-1.5 rounded-[3px] hover:bg-em-wash"
                   >
-                    <div className="p-1 rounded-md bg-white/5">{item.icon}</div>
+                    <div className="p-1 rounded-md bg-em-wash">{item.icon}</div>
                     <span>{item.title}</span>
                   </Link>
                 ))}
               </div>
 
-              <div className="h-px bg-white/10 my-1" />
+              <div className="h-px bg-line my-1" />
 
-              <div className="text-[11px] font-mono uppercase text-[#18CB96] tracking-wider">
+              <div className="text-[11px] font-mono uppercase text-accent-ink tracking-wider">
                 Industries
               </div>
               <div className="grid grid-cols-1 gap-2">
@@ -415,23 +433,23 @@ export const Megamenu: React.FC = () => {
                     key={ind.slug}
                     href={`/industries/${ind.slug}`}
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 text-xs font-medium text-white hover:text-[#18CB96] p-1.5 rounded-xl hover:bg-white/5"
+                    className="flex items-center gap-3 text-xs font-medium text-ink hover:text-accent-ink p-1.5 rounded-[3px] hover:bg-em-wash"
                   >
-                    <div className="p-1 rounded-md bg-white/5">{industryIcons[ind.slug]}</div>
+                    <div className="p-1 rounded-md bg-em-wash">{industryIcons[ind.slug]}</div>
                     <span>{ind.title}</span>
                   </Link>
                 ))}
               </div>
 
-              <div className="h-px bg-white/10 my-1" />
+              <div className="h-px bg-line my-1" />
 
               <Link
                 href="/products"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-between text-sm font-medium text-white hover:text-[#18CB96]"
+                className="flex items-center justify-between text-sm font-medium text-ink hover:text-accent-ink"
               >
                 <span>Our Products (ProRota, NexEats, NexRider)</span>
-                <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#18CB96]/15 text-[#18CB96]">
+                <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-accent/15 text-accent-ink">
                   Live
                 </span>
               </Link>
@@ -439,7 +457,7 @@ export const Megamenu: React.FC = () => {
               <Link
                 href="/work"
                 onClick={() => setMobileOpen(false)}
-                className="text-sm font-medium text-white hover:text-[#18CB96]"
+                className="text-sm font-medium text-ink hover:text-accent-ink"
               >
                 Work &amp; Case Studies
               </Link>
@@ -447,7 +465,7 @@ export const Megamenu: React.FC = () => {
               <Link
                 href="/technologies"
                 onClick={() => setMobileOpen(false)}
-                className="text-sm font-medium text-white hover:text-[#18CB96]"
+                className="text-sm font-medium text-ink hover:text-accent-ink"
               >
                 Technologies Stack
               </Link>
@@ -455,7 +473,7 @@ export const Megamenu: React.FC = () => {
               <Link
                 href="/about"
                 onClick={() => setMobileOpen(false)}
-                className="text-sm font-medium text-white hover:text-[#18CB96]"
+                className="text-sm font-medium text-ink hover:text-accent-ink"
               >
                 About Us (UK + Pakistan Teams)
               </Link>
@@ -463,7 +481,7 @@ export const Megamenu: React.FC = () => {
               <Link
                 href="/contact"
                 onClick={() => setMobileOpen(false)}
-                className="text-sm font-medium text-white hover:text-[#18CB96]"
+                className="text-sm font-medium text-ink hover:text-accent-ink"
               >
                 Contact Us
               </Link>
@@ -472,14 +490,14 @@ export const Megamenu: React.FC = () => {
                 <Link
                   href="/contact?type=quote"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full text-center py-3 rounded-full text-xs font-bold bg-[#18CB96] text-[#0B0B10] shadow-[0_0_15px_rgba(24,203,150,0.3)]"
+                  className="w-full text-center py-3 rounded-[2px] text-xs font-bold bg-jet text-paper"
                 >
                   Get a Free Quote
                 </Link>
                 <Link
                   href="/contact?type=consultation"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full text-center py-3 rounded-full text-xs font-semibold glass-panel text-white hover:bg-white/10 border border-white/10"
+                  className="w-full text-center py-3 rounded-[2px] text-xs font-semibold text-jet hover:bg-em border border-rule-strong"
                 >
                   Book Free Consultation
                 </Link>

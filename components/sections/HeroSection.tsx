@@ -1,100 +1,106 @@
 "use client";
 
-import React, { useRef } from "react";
-import Link from "next/link";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { BrandImage, FadeInWhenVisible } from "@/components/ui/BrandImage";
+import React, { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Btn, Heading, Lead, RegMarks, Scramble } from "@/components/ds";
+import { HeroVoxelMobile } from "@/components/three";
+
+const specs = [
+  { k: "Teams", v: "02", note: "UK + Pakistan" },
+  { k: "Coverage", v: "24/7", note: "Follow-the-sun" },
+  { k: "Live products", v: "03", note: "We run our own" },
+];
 
 export const HeroSection: React.FC = () => {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: heroProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const heroImgY = useTransform(heroProgress, [0, 1], ["0%", "18%"]);
-  const cardAY = useTransform(heroProgress, [0, 1], ["0%", "-10%"]);
-  const cardBY = useTransform(heroProgress, [0, 1], ["0%", "12%"]);
+  const root = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+        tl.from("[data-h-line]", { yPercent: 105, duration: 1.2, stagger: 0.08 }, 0.15)
+          .from("[data-h-fade]", { autoAlpha: 0, y: 18, duration: 0.9, stagger: 0.07 }, 0.6)
+          .from("[data-h-spec]", { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.08 }, 0.8)
+          .from("[data-h-rule]", { scaleX: 0, transformOrigin: "left", duration: 1.4 }, 0.4);
+        // Copy lifts slightly faster than the page as the hero leaves (depth cue).
+        gsap.to("[data-h-copy]", {
+          yPercent: -12,
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
+        });
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section ref={heroRef} className="relative pt-24 md:pt-32 overflow-hidden">
-      {/* 3D Artwork Background Layer */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <img
-          src="/assets/hero/hero-3d-v-poster.png"
-          alt="DevCraft 3D Visual"
-          className="h-full w-full object-cover object-center opacity-30 mix-blend-screen scale-105"
-        />
-        {/* Soft edge ambient wash to guarantee high text contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--bg)]/75 via-[var(--bg)]/40 to-[var(--bg)]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg)]/85 via-[var(--bg)]/50 to-transparent" />
-        <div className="absolute top-0 right-1/4 h-[500px] w-[500px] rounded-full bg-[var(--accent)]/10 blur-[160px]" />
-      </div>
+    <section ref={root} data-voxel="v" data-voxel-side="0.95" data-voxel-scale="0.74" className="t-ink glow-depth relative overflow-hidden pt-24 lg:pt-28">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
-        <FadeInWhenVisible className="max-w-4xl">
-          <h1 className="font-[var(--font-display)] text-[2.9rem] font-semibold leading-[1.04] tracking-tight md:text-[5.2rem]">
-            We build the software running your operation.
-          </h1>
-          <p className="mt-8 max-w-xl text-[16px] leading-relaxed text-[var(--ink-soft)] md:text-[17px]">
-            Web platforms, mobile apps, custom systems and AI products — designed,
-            built and supported by two teams working around the clock, for
-            logistics, procurement, e-commerce, fintech and healthcare
-            businesses.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link
-              href="/contact"
-              className="rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[#06120E] transition hover:scale-[1.03] hover:shadow-[0_0_28px_rgba(24,203,150,0.35)]"
-            >
-              Get a Free Quote
-            </Link>
-            <Link
-              href="/contact#consultation"
-              className="rounded-full border border-[var(--line)] px-6 py-3 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              Book a Free Consultation
-            </Link>
+      <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+        {/* status strip */}
+        <div data-h-fade className="flex items-center justify-between border-b border-rule-light py-4 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-soft">
+          <Scramble text="DevCraft / Software studio" />
+          <span className="hidden items-center gap-2 sm:flex">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-em opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-em" />
+            </span>
+            <Scramble text="Systems live · UK ⇄ PK" />
+          </span>
+        </div>
+
+        {/* mobile voxel V */}
+        <HeroVoxelMobile className="relative -mx-5 h-[280px] sm:-mx-8 sm:h-[360px] lg:hidden" />
+
+        <div data-h-copy className="grid gap-10 pb-14 pt-6 lg:grid-cols-12 lg:pb-20 lg:pt-16">
+          <div className="lg:col-span-8">
+            <Heading as="h1" size="hero" tone="ink">
+              {["We build the", "software running", "your operation."].map((line, i) => (
+                <span key={i} className="block overflow-hidden pb-[0.06em]">
+                  <span data-h-line className="block">
+                    {line}
+                  </span>
+                </span>
+              ))}
+            </Heading>
           </div>
-        </FadeInWhenVisible>
+
+          <div className="lg:col-span-5 lg:col-start-1">
+            <Lead tone="ink" className="max-w-lg">
+              <span data-h-fade className="block">
+                Web platforms, mobile apps, custom systems and AI products — designed, built and supported by two
+                teams working around the clock for logistics, procurement, e-commerce, fintech and healthcare.
+              </span>
+            </Lead>
+            <div data-h-fade className="mt-9 flex flex-wrap gap-3">
+              <Btn href="/contact" kind="jet" tone="ink">
+                Get a free quote
+              </Btn>
+              <Btn href="/contact#consultation" kind="line" tone="ink">
+                Book a consultation
+              </Btn>
+            </div>
+          </div>
+        </div>
+
+        {/* spec cells */}
+        <div className="relative grid grid-cols-3 border-t border-rule-light">
+          <span data-h-rule className="absolute -top-px left-0 h-[2px] w-1/3 bg-em" aria-hidden />
+          {specs.map((s, i) => (
+            <div key={s.k} data-h-spec className={`py-6 lg:py-8 ${i ? "border-l border-rule-light pl-4 sm:pl-8" : "pr-4"}`}>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper-faint">{s.k}</p>
+              <p className="f-wide mt-2 font-display text-3xl font-semibold tracking-tight text-paper sm:text-5xl">{s.v}</p>
+              <p className="mt-1 text-xs text-paper-soft sm:text-sm">{s.note}</p>
+            </div>
+          ))}
+        </div>
       </div>
-
-      {/* Hero Visual Card Showcase */}
-      <div className="relative z-10 mx-auto mt-16 h-[380px] max-w-7xl px-6 md:mt-20 md:h-[560px]">
-        <motion.div
-          style={{ y: heroImgY }}
-          className="absolute right-6 top-0 h-full w-[82%] overflow-hidden rounded-[28px] border border-[var(--line)] md:w-[74%]"
-        >
-          <BrandImage
-            src="/assets/prorota1.png"
-            alt="DevCraft product interface"
-            className="h-full w-full"
-            tint="green"
-            parallax={false}
-          />
-        </motion.div>
-
-        <motion.div
-          style={{ y: cardAY }}
-          className="absolute left-0 top-6 w-[220px] rotate-[-3deg] rounded-2xl border border-[var(--line)] bg-[var(--bg)]/90 p-4 backdrop-blur md:top-10 md:w-[260px]"
-        >
-          <p className="text-xs text-[var(--ink-soft)]">Live product</p>
-          <p className="mt-1 font-[var(--font-display)] text-lg font-semibold">
-            ProRota
-          </p>
-          <p className="mt-1 text-xs text-[var(--ink-soft)]">
-            Workforce &amp; compliance platform
-          </p>
-        </motion.div>
-
-        <motion.div
-          style={{ y: cardBY }}
-          className="absolute bottom-4 left-4 rotate-[2deg] rounded-2xl border border-[var(--line)] bg-[var(--bg)]/90 px-5 py-3 backdrop-blur md:bottom-10 md:left-8"
-        >
-          <p className="font-[var(--font-display)] text-2xl font-semibold text-[var(--accent)]">
-            24/7
-          </p>
-          {/* <p className="text-xs text-[var(--ink-soft)]">Sheffield &amp; Lahore</p> */}
-        </motion.div>
+      <div className="relative mx-auto max-w-[1400px]">
+        <RegMarks className="text-paper-faint" />
       </div>
     </section>
   );

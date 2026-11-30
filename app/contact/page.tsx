@@ -5,299 +5,144 @@
 // must always be rendered dynamically — this prevents the Vercel prerender error.
 export const dynamic = "force-dynamic";
 
-import React, { useState, useEffect, useRef, Suspense } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowUpRight, CheckCircle2, Mail } from "lucide-react";
+import { Heading, Index, Lead, RegMarks, Scramble } from "@/components/ds";
+import { GsapReveal } from "@/components/motion/GsapReveal";
 
-import {
-  motion,
-  useScroll,
-  useSpring,
-  AnimatePresence,
-  MotionConfig,
-} from "framer-motion";
-import { companyData } from "@/data/companyData";
-import {
-  Mail,
-  MapPin,
-  Globe,
-  Clock,
-  ArrowUpRight,
-  MessageSquare,
-  Send,
-  CheckCircle2,
-  Zap,
-  ShieldCheck,
-  ChevronDown,
-} from "lucide-react";
+/*
+ * Contact — "Assembled".
+ * ink hero -> paper form (#consultation; signature: the "what happens next" rail
+ * fills as you scroll past the form) -> night offices -> mint trust signals -> [footer]
+ */
+
+const EMAIL = "contact@nexverse.co.uk";
+const pad = (n: number) => String(n).padStart(2, "0");
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /* ------------------------------------------------------------------ */
-/*  Scroll Progress Bar                                               */
-/* ------------------------------------------------------------------ */
-function ScrollProgressBar() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
-    restDelta: 0.001,
-  });
-  return (
-    <motion.div
-      className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#18cb96] via-[#52ffcb] to-[#5B8DEF] origin-left z-50 pointer-events-none"
-      style={{ scaleX }}
-      aria-hidden="true"
-    />
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Movement 1: Contact Hero                                          */
+/*  Hero                                                               */
 /* ------------------------------------------------------------------ */
 function ContactHero() {
+  const root = useRef<HTMLElement>(null);
+
+  useIsoLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap
+          .timeline({ defaults: { ease: "expo.out" } })
+          .from("[data-h-line]", { yPercent: 105, duration: 1.2, stagger: 0.08 }, 0.15)
+          .from("[data-h-fade]", { autoAlpha: 0, y: 18, duration: 0.9, stagger: 0.07 }, 0.55)
+          .from("[data-h-spec]", { autoAlpha: 0, x: 24, duration: 0.9, stagger: 0.08 }, 0.7)
+          .from("[data-h-rule]", { scaleX: 0, transformOrigin: "left", duration: 1.4 }, 0.4);
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  const protocol = [
+    { label: "Response Time", value: "Under 4 hours", sub: "During active office hours" },
+    { label: "Consultation", value: "Free 30-min call", sub: "No obligation, no pressure" },
+    { label: "Coverage", value: "24/7 Follow-the-Sun", sub: "UK then PK hand-off" },
+  ];
+
   return (
-    <section className="relative pt-36 sm:pt-44 pb-20 px-6 max-w-7xl mx-auto overflow-hidden">
-      {/* Ambient glows */}
-      <div className="absolute top-1/3 left-1/4 w-[500px] h-[400px] bg-[#18cb96]/8 blur-[180px] rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-1/2 right-1/6 w-[300px] h-[300px] bg-[#5B8DEF]/6 blur-[140px] rounded-full pointer-events-none -z-10" />
-
-      {/* Telemetry Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6 mb-16">
-        <div className="flex items-center gap-3">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#18cb96] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#18cb96]" />
-          </span>
-          <span className="text-xs font-mono uppercase tracking-widest text-[#18cb96] font-bold">
-            Response Active // Follow-The-Sun Coverage
-          </span>
-        </div>
-        {/* <div className="text-xs font-mono text-[#8B90A6]">
-          SHEFFIELD, UK &bull; LAHORE, PK &bull; 24/7 MONITORED
-        </div> */}
-      </div>
-
-      {/* Hero Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-        {/* Left: Typography */}
-        <div className="lg:col-span-7 space-y-8">
-          <motion.h1
-            className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight font-[var(--font-display)] leading-[1.04] text-white"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          >
-            Tell us what
-            <br />
-            <span className="text-gradient-emerald">you&apos;re building.</span>
-          </motion.h1>
-
-          <motion.p
-            className="text-base sm:text-lg text-[#A4A2B2] font-[var(--font-body)] leading-relaxed max-w-xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          >
-            Whether you have a full spec ready or just a rough idea, get in touch. Request a quote
-            if you know the scope, or book a free consultation if you&apos;d rather talk it through
-            first. Our team responds from whichever office is awake.
-          </motion.p>
-
-          <motion.div
-            className="flex flex-wrap gap-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {[
-              { icon: <CheckCircle2 className="w-3.5 h-3.5" />, text: "Free consultation" },
-              { icon: <CheckCircle2 className="w-3.5 h-3.5" />, text: "No-obligation quote" },
-              { icon: <CheckCircle2 className="w-3.5 h-3.5" />, text: "24/7 response coverage" },
-            ].map((item) => (
-              <div key={item.text} className="flex items-center gap-2 text-sm text-[#80E2C5]">
-                {item.icon}
-                <span className="font-mono">{item.text}</span>
-              </div>
-            ))}
-          </motion.div>
-        </div>
-
-        {/* Right: Response Promise Panel */}
-        <motion.div
-          className="lg:col-span-5"
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+    <section ref={root} data-tone="ink" className="t-ink glow-depth relative overflow-hidden pt-24 lg:pt-28">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+        {/* status strip */}
+        <div
+          data-h-fade
+          className="flex items-center justify-between gap-4 border-b border-rule-light py-4 font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-soft"
         >
-          <div className="rounded-3xl border border-white/15 bg-[#090D18]/95 p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden">
-            {/* Ghost watermark */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.10]">
-              <MessageSquare className="w-48 h-48 text-[#18cb96]" />
-            </div>
+          <span className="flex items-center gap-2">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-em opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-em" />
+            </span>
+            <Scramble text="Response active / Follow-the-sun coverage" />
+          </span>
+          <span className="hidden sm:inline">
+            <Scramble text="UK ⇄ PK" />
+          </span>
+        </div>
 
-            <div className="relative z-10 space-y-5">
-              <div className="text-[10px] font-mono text-[#8B90A6] uppercase tracking-widest font-bold">
-                Response Protocol:
-              </div>
+        <div className="relative grid gap-12 pb-16 pt-10 lg:grid-cols-12 lg:gap-10 lg:pb-24 lg:pt-20">
+          <div className="lg:col-span-7">
+            <Heading as="h1" size="hero" tone="ink">
+              {["Tell us what", "you're building."].map((line, i) => (
+                <span key={i} className="block overflow-hidden pb-[0.06em]">
+                  <span data-h-line className="block">
+                    {line}
+                  </span>
+                </span>
+              ))}
+            </Heading>
+            <Lead tone="ink" className="mt-8 max-w-xl">
+              <span data-h-fade className="block">
+                Whether you have a full spec ready or just a rough idea, get in touch. Request a quote if you know the scope,
+                or book a free consultation if you&apos;d rather talk it through first. Our team responds from whichever
+                office is awake.
+              </span>
+            </Lead>
+            <ul data-h-fade className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+              {["Free consultation", "No-obligation quote", "24/7 response coverage"].map((t) => (
+                <li key={t} className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-paper">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-em" aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-              {[
-                {
-                  icon: <Clock className="w-4 h-4 text-[#18cb96]" />,
-                  label: "Response Time",
-                  value: "Under 4 hours",
-                  sub: "During active office hours",
-                },
-                {
-                  icon: <Zap className="w-4 h-4 text-[#52ffcb]" />,
-                  label: "Consultation",
-                  value: "Free 30-min call",
-                  sub: "No obligation, no pressure",
-                },
-                {
-                  icon: <ShieldCheck className="w-4 h-4 text-[#5B8DEF]" />,
-                  label: "Coverage",
-                  value: "24/7 Follow-the-Sun",
-                  sub: "UK then PK hand-off",
-                },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-start gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/8"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
-                    {item.icon}
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-mono text-[#8B90A6] uppercase">{item.label}</div>
-                    <div className="text-sm font-bold text-white mt-0.5">{item.value}</div>
-                    <div className="text-xs text-[#8B90A6]">{item.sub}</div>
-                  </div>
+          {/* response protocol */}
+          <div className="lg:col-span-4 lg:col-start-9 lg:self-end">
+            <p data-h-fade className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-paper-faint">
+              Response protocol
+            </p>
+            <div className="relative mt-4 border-t border-rule-light">
+              <span data-h-rule className="absolute -top-px left-0 h-[2px] w-1/3 bg-em" aria-hidden />
+              {protocol.map((p) => (
+                <div key={p.label} data-h-spec className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-rule-light py-4">
+                  <span className="pt-0.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-paper-faint">{p.label}</span>
+                  <span>
+                    <span className="block font-semibold text-paper">{p.value}</span>
+                    <span className="mt-0.5 block text-xs text-paper-soft">{p.sub}</span>
+                  </span>
                 </div>
               ))}
-
-              <div className="pt-4 border-t border-white/8">
-                <a
-                  href="mailto:contact@nexverse.co.uk"
-                  className="btn-primary-halo w-full px-6 py-3 rounded-full text-xs font-bold text-[#06120E] inline-flex items-center justify-center gap-2"
-                >
-                  <Mail className="w-4 h-4" />
-                  <span>contact@nexverse.co.uk</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
             </div>
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Movement 2: Dual Office Location Cards (Light Section)            */
-/* ------------------------------------------------------------------ */
-function OfficeLocations() {
-  return (
-    <section className="py-28 bg-[#F5F7F5] relative overflow-hidden">
-      <div
-        className="absolute inset-0 opacity-[0.15] pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(circle at 1px 1px, #14af81 1px, transparent 0)",
-          backgroundSize: "40px 40px",
-        }}
-      />
-
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="mb-16 text-center">
-          <span className="inline-flex items-center gap-2 text-xs font-mono uppercase text-[#14af81] tracking-wider font-bold bg-[#14af81]/10 px-3.5 py-1.5 rounded-full border border-[#14af81]/25 mb-4">
-            <Globe className="w-3.5 h-3.5" />
-            <span>Our Offices</span>
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B0918] font-[var(--font-display)] mt-4">
-            Two studios. One delivery standard.
-          </h2>
-          <p className="mt-4 text-sm text-[#444256] max-w-2xl mx-auto">
-            Reach us through either hub — your message reaches the appropriate team within hours,
-            regardless of your time zone.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Direct Email */}
-          <motion.div
-            className="p-8 rounded-3xl bg-white border border-[#e8e6f0] shadow-[0_4px_30px_-8px_rgba(0,0,0,0.07)] relative overflow-hidden group hover:border-[#14af81]/30 hover:shadow-[0_12px_40px_-10px_rgba(20,175,129,0.15)] transition-all duration-300"
-            whileHover={{ y: -4 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="w-12 h-12 rounded-2xl bg-[#14af81]/10 flex items-center justify-center text-[#14af81] mb-5">
-              <Mail className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-[#0B0918] mb-2">Direct Email</h3>
-            <p className="text-xs text-[#6B697D] mb-3">General inquiries &amp; project briefs:</p>
             <a
-              href="mailto:contact@nexverse.co.uk"
-              className="text-sm font-mono text-[#14af81] hover:underline font-semibold"
+              data-h-fade
+              href={`mailto:${EMAIL}`}
+              className="group mt-8 flex w-full items-stretch bg-em text-sm font-semibold text-ink transition-colors duration-300 hover:bg-paper"
             >
-              contact@nexverse.co.uk
+              <span className="flex flex-1 items-center gap-2.5 px-5 py-3.5">
+                <Mail className="h-4 w-4" aria-hidden />
+                <span className="truncate">{EMAIL}</span>
+              </span>
+              <span className="flex items-center border-l border-ink/15 px-3.5">
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+              </span>
             </a>
-            <p className="text-xs text-[#6B697D] mt-3">
-              Checked 24/7 by our on-call project leads.
-            </p>
-          </motion.div>
-
-          {/* UK Studio */}
-          <motion.div
-            className="p-8 rounded-3xl bg-white border border-[#e8e6f0] shadow-[0_4px_30px_-8px_rgba(0,0,0,0.07)] relative overflow-hidden group hover:border-[#14af81]/30 hover:shadow-[0_12px_40px_-10px_rgba(20,175,129,0.15)] transition-all duration-300"
-            whileHover={{ y: -4 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="absolute right-0 bottom-0 w-32 h-32 opacity-[0.12] pointer-events-none flex items-end justify-end p-4">
-              <Globe className="w-full h-full text-[#14af81]" />
-            </div>
-            <div className="relative z-10">
-              <div className="w-12 h-12 rounded-2xl bg-[#14af81]/10 flex items-center justify-center text-[#14af81] mb-5">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-[#0B0918] mb-1">United Kingdom Studio</h3>
-              <p className="text-sm font-semibold text-[#0B0918]">Sheffield, United Kingdom</p>
-              <p className="text-xs text-[#6B697D] mt-2">
-                Nexverse Studio — Product strategy, UI/UX architecture &amp; commercial management.
-              </p>
-              <span className="inline-block mt-4 text-[10px] font-mono text-[#14af81] bg-[#14af81]/10 px-2.5 py-1 rounded-full border border-[#14af81]/20">
-                GMT / BST Time Zone
-              </span>
-            </div>
-          </motion.div>
-
-          {/* Pakistan Hub */}
-          <motion.div
-            className="p-8 rounded-3xl bg-white border border-[#e8e6f0] shadow-[0_4px_30px_-8px_rgba(0,0,0,0.07)] relative overflow-hidden group hover:border-[#5B8DEF]/30 hover:shadow-[0_12px_40px_-10px_rgba(91,141,239,0.15)] transition-all duration-300"
-            whileHover={{ y: -4 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="absolute right-0 bottom-0 w-32 h-32 opacity-[0.12] pointer-events-none flex items-end justify-end p-4">
-              <Globe className="w-full h-full text-[#5B8DEF]" />
-            </div>
-            <div className="relative z-10">
-              <div className="w-12 h-12 rounded-2xl bg-[#5B8DEF]/10 flex items-center justify-center text-[#5B8DEF] mb-5">
-                <Globe className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-[#0B0918] mb-1">Pakistan Engineering Hub</h3>
-              <p className="text-sm font-semibold text-[#0B0918]">Lahore, Pakistan</p>
-              <p className="text-xs text-[#6B697D] mt-2">
-                DevCraft Development Center — Full-stack engineering, mobile dev &amp; 24/7 support.
-              </p>
-              <span className="inline-block mt-4 text-[10px] font-mono text-[#5B8DEF] bg-[#5B8DEF]/10 px-2.5 py-1 rounded-full border border-[#5B8DEF]/20">
-                PKT Time Zone
-              </span>
-            </div>
-          </motion.div>
+          </div>
         </div>
+      </div>
+      <div className="relative mx-auto max-w-[1400px]">
+        <RegMarks className="text-paper-faint" />
       </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Movement 3: Contact Form (Dark, Full-Width)                       */
+/*  Contact form (light)                                               */
 /* ------------------------------------------------------------------ */
 type FormMode = "quote" | "consultation";
 
@@ -324,6 +169,33 @@ function SearchParamsSyncer({
   return null;
 }
 
+const label = "mb-2 block font-mono text-[10.5px] uppercase tracking-[0.16em] text-char-soft";
+const field =
+  "w-full rounded-none border border-rule-strong bg-paper px-4 py-3 text-sm text-ink placeholder:text-char-faint transition-colors focus:border-ink focus:outline-none focus:ring-2 focus:ring-em/60";
+
+const steps = [
+  {
+    step: "01",
+    title: "You send us the brief",
+    body: "Tell us what you're building, even if it's just an idea. We don't need a full spec to start.",
+  },
+  {
+    step: "02",
+    title: "We review and respond",
+    body: "Our team reviews your message and gets back to you within 4 hours from whichever office is active.",
+  },
+  {
+    step: "03",
+    title: "Free discovery call",
+    body: "We'll schedule a no-obligation call to scope the project, clarify requirements, and answer any questions.",
+  },
+  {
+    step: "04",
+    title: "Transparent proposal",
+    body: "You receive a clear, honest quote with timeline, deliverables, and pricing — no hidden costs.",
+  },
+];
+
 function ContactFormSection() {
   const [mode, setMode] = useState<FormMode>("quote");
   const [submitted, setSubmitted] = useState(false);
@@ -341,287 +213,384 @@ function ContactFormSection() {
     setSubmitted(true);
   }
 
+  // Signature: the step rail fills and each step lights as the form scrolls through.
+  useIsoLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const rail = sectionRef.current!.querySelector("[data-rail]");
+        const fill = sectionRef.current!.querySelector("[data-rail-fill]");
+        gsap.fromTo(
+          fill,
+          { scaleY: 0 },
+          { scaleY: 1, ease: "none", scrollTrigger: { trigger: rail, start: "top 70%", end: "bottom 55%", scrub: true } }
+        );
+        gsap.utils.toArray<HTMLElement>("[data-step]").forEach((el) => {
+          ScrollTrigger.create({
+            trigger: el,
+            start: "top 62%",
+            onEnter: () => el.classList.add("is-on"),
+            onLeaveBack: () => el.classList.remove("is-on"),
+          });
+        });
+      });
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.utils.toArray<HTMLElement>("[data-step]").forEach((el) => el.classList.add("is-on"));
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section
-      ref={sectionRef}
-      id="consultation"
-      className="py-28 px-6 max-w-7xl mx-auto border-t border-white/10"
-    >
+    <section ref={sectionRef} id="consultation" data-tone="paper" className="t-paper relative scroll-mt-16">
       {/* Suspense boundary required by Next.js for useSearchParams */}
       <Suspense fallback={null}>
         <SearchParamsSyncer setMode={setMode} sectionRef={sectionRef} />
       </Suspense>
-      <div className="mb-16">
-        <span className="text-xs font-mono uppercase tracking-widest text-[#18cb96] font-bold block mb-3">
-          02 // Get In Touch
-        </span>
-        <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-[var(--font-display)] max-w-2xl leading-tight">
-          Choose how you&apos;d like to connect.
-        </h2>
-        <p className="mt-4 text-sm text-[#A4A2B2] max-w-xl">
-          Request a quote if you know the scope, or book a consultation if you&apos;d like to talk
-          it through first.
-        </p>
-      </div>
-
-      {/* Mode Toggle */}
-      <div className="flex items-center gap-2 mb-10 p-1 rounded-full border border-white/10 bg-white/[0.03] w-fit">
-        {(["quote", "consultation"] as FormMode[]).map((m) => (
-          <button
-            key={m}
-            onClick={() => setMode(m)}
-            className={`px-6 py-2.5 rounded-full text-xs font-bold font-mono transition-all duration-300 ${
-              mode === m
-                ? "bg-[#18cb96] text-[#06120E] shadow-[0_0_20px_rgba(24,203,150,0.3)]"
-                : "text-[#8B90A6] hover:text-white"
-            }`}
-          >
-            {m === "quote" ? "Request a Quote" : "Book a Consultation"}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-        {/* Form */}
-        <div className="lg:col-span-7">
-          <AnimatePresence mode="wait">
-            {submitted ? (
-              <motion.div
-                key="success"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                className="rounded-3xl border border-[#18cb96]/30 bg-[#18cb96]/5 p-12 text-center"
-              >
-                <div className="w-16 h-16 rounded-full bg-[#18cb96]/15 border border-[#18cb96]/30 flex items-center justify-center mx-auto mb-6">
-                  <CheckCircle2 className="w-8 h-8 text-[#18cb96]" />
-                </div>
-                <h3 className="text-2xl font-bold text-white mb-3">Message received.</h3>
-                <p className="text-sm text-[#A4A2B2] max-w-sm mx-auto">
-                  We&apos;ll respond from whichever office is active — typically within 4 hours.
-                </p>
-              </motion.div>
-            ) : (
-              <motion.form
-                key={mode}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                onSubmit={handleSubmit}
-                className="rounded-3xl border border-white/15 bg-[#090D18]/95 p-8 sm:p-10 shadow-2xl space-y-5"
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-[10px] font-mono text-[#8B90A6] uppercase tracking-wider mb-2">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-white text-sm placeholder-[#6B697D] focus:border-[#18cb96]/50 focus:outline-none focus:ring-1 focus:ring-[#18cb96]/30 transition-colors"
-                      placeholder="Your name"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-mono text-[#8B90A6] uppercase tracking-wider mb-2">
-                      Business Email *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-white text-sm placeholder-[#6B697D] focus:border-[#18cb96]/50 focus:outline-none focus:ring-1 focus:ring-[#18cb96]/30 transition-colors"
-                      placeholder="you@company.com"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-[10px] font-mono text-[#8B90A6] uppercase tracking-wider mb-2">
-                      Company / Organisation
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.company}
-                      onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-white text-sm placeholder-[#6B697D] focus:border-[#18cb96]/50 focus:outline-none focus:ring-1 focus:ring-[#18cb96]/30 transition-colors"
-                      placeholder="Your company"
-                    />
-                  </div>
-                  {mode === "quote" && (
-                    <div>
-                      <label className="block text-[10px] font-mono text-[#8B90A6] uppercase tracking-wider mb-2">
-                        Budget Range
-                      </label>
-                      <select
-                        value={formData.budget}
-                        onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-[#090D18] border border-white/10 text-sm text-white focus:border-[#18cb96]/50 focus:outline-none focus:ring-1 focus:ring-[#18cb96]/30 transition-colors"
-                      >
-                        <option value="" className="bg-[#090D18]">Select range</option>
-                        <option value="under-5k" className="bg-[#090D18]">Under £5,000</option>
-                        <option value="5k-15k" className="bg-[#090D18]">£5,000 – £15,000</option>
-                        <option value="15k-50k" className="bg-[#090D18]">£15,000 – £50,000</option>
-                        <option value="50k-plus" className="bg-[#090D18]">£50,000+</option>
-                      </select>
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-mono text-[#8B90A6] uppercase tracking-wider mb-2">
-                    {mode === "quote" ? "Project Brief *" : "What Would You Like to Discuss? *"}
-                  </label>
-                  <textarea
-                    required
-                    rows={5}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-white text-sm placeholder-[#6B697D] focus:border-[#18cb96]/50 focus:outline-none focus:ring-1 focus:ring-[#18cb96]/30 transition-colors resize-none"
-                    placeholder={
-                      mode === "quote"
-                        ? "Describe what you're building — platform type, key features, integrations, timeline..."
-                        : "What stage are you at? What challenges are you facing? We'll talk through the rest."
-                    }
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn-primary-halo w-full px-6 py-4 rounded-full text-sm font-bold text-[#06120E] inline-flex items-center justify-center gap-2"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>
-                    {mode === "quote" ? "Send Quote Request" : "Book Free Consultation"}
-                  </span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
-
-                <p className="text-center text-[11px] text-[#6B697D] font-mono">
-                  No spam. No obligation. Typically responded to in under 4 hours.
-                </p>
-              </motion.form>
-            )}
-          </AnimatePresence>
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+        <div data-reveal="heading" className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <Index n="01">Get in touch</Index>
+            <Heading className="mt-6">Choose how you&apos;d like to connect.</Heading>
+          </div>
+          <Lead className="self-end lg:col-span-4 lg:col-start-9">
+            Request a quote if you know the scope, or book a consultation if you&apos;d like to talk it through first.
+          </Lead>
         </div>
 
-        {/* Right: Why Contact Us */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="text-[10px] font-mono text-[#8B90A6] uppercase tracking-widest font-bold mb-6">
-            What happens next:
+        <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-12 lg:gap-12">
+          {/* Form */}
+          <div className="lg:col-span-7">
+            {/* Mode Toggle */}
+            <div className="inline-grid grid-cols-2 border border-rule-strong" role="tablist" aria-label="Enquiry type">
+              {(["quote", "consultation"] as FormMode[]).map((m) => {
+                const on = mode === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setMode(m)}
+                    className={`flex items-center justify-center gap-2 px-4 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-300 sm:px-6 ${
+                      on ? "bg-ink text-paper" : "text-char-soft hover:bg-ink/5 hover:text-ink"
+                    }`}
+                  >
+                    <span className={`h-1.5 w-1.5 ${on ? "bg-em" : "bg-current opacity-40"}`} aria-hidden />
+                    {m === "quote" ? "Request a Quote" : "Book a Consultation"}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative mt-6 border border-rule-strong bg-paper p-6 sm:p-10">
+              <RegMarks className="text-char-faint" />
+              <AnimatePresence mode="wait">
+                {submitted ? (
+                  <motion.div
+                    key="success"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="py-10 text-center"
+                    role="status"
+                  >
+                    <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center border border-em-line bg-em-wash">
+                      <CheckCircle2 className="h-8 w-8 text-pine" aria-hidden />
+                    </div>
+                    <h3 className="f-semi font-display text-2xl font-semibold tracking-tight text-ink">Message received.</h3>
+                    <p className="mx-auto mt-3 max-w-sm text-sm text-char-soft">
+                      We&apos;ll respond from whichever office is active — typically within 4 hours.
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.form
+                    key={mode}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -16 }}
+                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    onSubmit={handleSubmit}
+                    className="space-y-6"
+                  >
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="cf-name" className={label}>
+                          Full Name *
+                        </label>
+                        <input
+                          id="cf-name"
+                          type="text"
+                          required
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          className={field}
+                          placeholder="Your name"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="cf-email" className={label}>
+                          Business Email *
+                        </label>
+                        <input
+                          id="cf-email"
+                          type="email"
+                          required
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          className={field}
+                          placeholder="you@company.com"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="cf-company" className={label}>
+                          Company / Organisation
+                        </label>
+                        <input
+                          id="cf-company"
+                          type="text"
+                          value={formData.company}
+                          onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                          className={field}
+                          placeholder="Your company"
+                        />
+                      </div>
+                      {mode === "quote" && (
+                        <div>
+                          <label htmlFor="cf-budget" className={label}>
+                            Budget Range
+                          </label>
+                          <select
+                            id="cf-budget"
+                            value={formData.budget}
+                            onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                            className={field}
+                          >
+                            <option value="">Select range</option>
+                            <option value="under-5k">Under £5,000</option>
+                            <option value="5k-15k">£5,000 – £15,000</option>
+                            <option value="15k-50k">£15,000 – £50,000</option>
+                            <option value="50k-plus">£50,000+</option>
+                          </select>
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <label htmlFor="cf-message" className={label}>
+                        {mode === "quote" ? "Project Brief *" : "What Would You Like to Discuss? *"}
+                      </label>
+                      <textarea
+                        id="cf-message"
+                        required
+                        rows={5}
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        className={`${field} resize-none`}
+                        placeholder={
+                          mode === "quote"
+                            ? "Describe what you're building — platform type, key features, integrations, timeline..."
+                            : "What stage are you at? What challenges are you facing? We'll talk through the rest."
+                        }
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="group flex w-full items-stretch bg-ink text-sm font-semibold text-paper transition-colors duration-300 hover:bg-em hover:text-ink"
+                    >
+                      <span className="flex-1 px-5 py-4 text-left">
+                        {mode === "quote" ? "Send Quote Request" : "Book Free Consultation"}
+                      </span>
+                      <span className="flex items-center border-l border-paper/20 px-4 group-hover:border-ink/20">
+                        <ArrowUpRight
+                          className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden
+                        />
+                      </span>
+                    </button>
+
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-char-faint">
+                      No spam. No obligation. Typically responded to in under 4 hours.
+                    </p>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
 
-          {[
-            {
-              step: "01",
-              title: "You send us the brief",
-              body: "Tell us what you're building, even if it's just an idea. We don't need a full spec to start.",
-            },
-            {
-              step: "02",
-              title: "We review and respond",
-              body: "Our team reviews your message and gets back to you within 4 hours from whichever office is active.",
-            },
-            {
-              step: "03",
-              title: "Free discovery call",
-              body: "We'll schedule a no-obligation call to scope the project, clarify requirements, and answer any questions.",
-            },
-            {
-              step: "04",
-              title: "Transparent proposal",
-              body: "You receive a clear, honest quote with timeline, deliverables, and pricing — no hidden costs.",
-            },
-          ].map((item, idx) => (
-            <motion.div
-              key={item.step}
-              className="flex gap-4 p-5 rounded-2xl border border-white/8 bg-white/[0.03] hover:border-[#18cb96]/20 hover:bg-white/5 transition-all duration-300"
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="w-8 h-8 rounded-xl bg-[#18cb96]/10 border border-[#18cb96]/20 flex items-center justify-center shrink-0">
-                <span className="text-[10px] font-black font-mono text-[#18cb96]">{item.step}</span>
-              </div>
-              <div>
-                <div className="text-sm font-bold text-white mb-1">{item.title}</div>
-                <p className="text-xs text-[#A4A2B2] leading-relaxed">{item.body}</p>
-              </div>
-            </motion.div>
-          ))}
+          {/* What happens next — rail */}
+          <div className="lg:col-span-4 lg:col-start-9">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-char-soft">What happens next</p>
+            <ol data-rail className="relative mt-6">
+              <span className="absolute bottom-2 left-[15px] top-2 w-px bg-rule-strong" aria-hidden />
+              <span data-rail-fill className="absolute bottom-2 left-[14px] top-2 w-[3px] origin-top bg-em" aria-hidden />
+              {steps.map((item) => (
+                <li key={item.step} data-step className="group/step relative grid grid-cols-[2rem_1fr] gap-5 pb-10 last:pb-0">
+                  <span className="relative z-10 flex h-8 w-8 items-center justify-center border border-rule-strong bg-paper font-mono text-[10px] font-semibold text-char-soft transition-colors duration-500 group-[.is-on]/step:border-ink group-[.is-on]/step:bg-ink group-[.is-on]/step:text-em">
+                    {item.step}
+                  </span>
+                  <div className="pt-1">
+                    <h3 className="f-semi font-display text-lg font-semibold tracking-tight text-ink">{item.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-char-soft">{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
-      </div>
+      </GsapReveal>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Movement 4: Trust Signals (Light Section)                         */
+/*  Offices (dark)                                                     */
+/* ------------------------------------------------------------------ */
+function OfficeLocations() {
+  const offices = [
+    {
+      k: "Direct Email",
+      title: "General inquiries & project briefs",
+      body: "Checked 24/7 by our on-call project leads.",
+      tag: null as string | null,
+      email: true,
+    },
+    {
+      k: "United Kingdom Studio",
+      title: "United Kingdom",
+      body: "Nexverse Studio — Product strategy, UI/UX architecture & commercial management.",
+      tag: "GMT / BST Time Zone",
+      email: false,
+    },
+    {
+      k: "Pakistan Engineering Hub",
+      title: "Pakistan",
+      body: "DevCraft Development Center — Full-stack engineering, mobile dev & 24/7 support.",
+      tag: "PKT Time Zone",
+      email: false,
+    },
+  ];
+
+  return (
+    <section data-tone="night" className="t-night glow-depth relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+        <div data-reveal="heading" className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <Index n="02" tone="night">
+              Our offices
+            </Index>
+            <Heading tone="night" className="mt-6">
+              Two studios. One delivery standard.
+            </Heading>
+          </div>
+          <Lead tone="night" className="self-end lg:col-span-4 lg:col-start-9">
+            Reach us through either hub — your message reaches the appropriate team within hours, regardless of your time
+            zone.
+          </Lead>
+        </div>
+
+        <div className="mt-14 grid border-t border-rule-light md:grid-cols-3 lg:mt-20">
+          {offices.map((o, i) => (
+            <div
+              key={o.k}
+              data-reveal
+              className={`py-10 md:pb-4 ${i ? "border-t border-rule-light md:border-l md:border-t-0 md:pl-8" : "md:pr-8"} ${
+                i === 1 ? "md:pr-8" : ""
+              }`}
+            >
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-em">
+                {pad(i + 1)} — {o.k}
+              </p>
+              {o.email ? (
+                <>
+                  <p className="mt-6 text-sm text-paper-soft">{o.title}:</p>
+                  <a
+                    href={`mailto:${EMAIL}`}
+                    className="f-semi mt-2 inline-block break-all font-display text-xl font-semibold tracking-tight text-paper underline decoration-em decoration-2 underline-offset-[6px] transition-colors hover:text-em sm:text-2xl"
+                  >
+                    {EMAIL}
+                  </a>
+                </>
+              ) : (
+                <h3 className="f-wide mt-6 font-display text-3xl font-bold tracking-[-0.03em] text-paper sm:text-4xl">{o.title}</h3>
+              )}
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-paper-soft">{o.body}</p>
+              {o.tag && (
+                <span className="mt-6 inline-flex border border-rule-light px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-paper-soft">
+                  {o.tag}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      </GsapReveal>
+    </section>
+  );
+}
+
+
+
+/* ------------------------------------------------------------------ */
+/*  Trust signals (light)                                              */
 /* ------------------------------------------------------------------ */
 function TrustSignals() {
   const signals = [
     {
-      icon: <ShieldCheck className="w-5 h-5" />,
       title: "Honest, Fixed Scoping",
       body: "No scope creep, no hidden charges. We define deliverables clearly before a single line of code is written.",
     },
     {
-      icon: <CheckCircle2 className="w-5 h-5" />,
       title: "Production Track Record",
       body: "We build and maintain our own live platforms. Our clients benefit from battle-tested patterns and production experience.",
     },
     {
-      icon: <Globe className="w-5 h-5" />,
       title: "Long-Term Partnership",
       body: "We don't disappear at launch. Every engagement includes ongoing maintenance, monitoring, and scaling support.",
     },
     {
-      icon: <Clock className="w-5 h-5" />,
       title: "24/7 Response Coverage",
       body: "Two offices across time zones means critical issues are addressed around the clock, not just 9-to-5.",
     },
   ];
 
   return (
-    <section className="py-28 bg-[#F5F7F5] relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="mb-16">
-          <span className="inline-flex items-center gap-2 text-xs font-mono uppercase text-[#14af81] tracking-wider font-bold bg-[#14af81]/10 px-3.5 py-1.5 rounded-full border border-[#14af81]/25 mb-4">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Why DevCraft</span>
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B0918] font-[var(--font-display)] max-w-2xl leading-tight mt-4">
+    <section data-tone="mint" className="t-mint relative">
+      <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+        <div data-reveal="heading" className="lg:w-[62%]">
+          <Index n="03" tone="mint">
+            Why DevCraft
+          </Index>
+          <Heading tone="mint" className="mt-6">
             What makes us different from a typical agency.
-          </h2>
+          </Heading>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {signals.map((signal, idx) => (
-            <motion.div
-              key={signal.title}
-              className="p-8 rounded-3xl bg-white border border-[#e8e6f0] shadow-[0_4px_30px_-8px_rgba(0,0,0,0.07)] relative overflow-hidden hover:border-[#14af81]/30 hover:shadow-[0_12px_40px_-10px_rgba(20,175,129,0.12)] transition-all duration-300"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
+        <div className="mt-14 grid border-t border-rule-strong sm:grid-cols-2 lg:mt-20">
+          {signals.map((s, i) => (
+            <div
+              key={s.title}
+              data-reveal
+              className={`grid grid-cols-[3rem_1fr] gap-4 border-b border-rule-strong py-8 sm:py-10 ${
+                i % 2 ? "sm:border-l sm:pl-8" : "sm:pr-8"
+              }`}
             >
-              <div className="w-10 h-10 rounded-2xl bg-[#14af81]/10 flex items-center justify-center text-[#14af81] mb-4">
-                {signal.icon}
+              <span className="f-wide num-outline font-display text-4xl font-bold leading-none tracking-[-0.04em] text-ink">{pad(i + 1)}</span>
+              <div>
+                <h3 className="f-semi font-display text-xl font-semibold tracking-tight text-ink">{s.title}</h3>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-char-soft">{s.body}</p>
               </div>
-              <h3 className="text-base font-bold text-[#0B0918] mb-2 font-[var(--font-display)]">
-                {signal.title}
-              </h3>
-              <p className="text-sm text-[#444256] leading-relaxed">{signal.body}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
-      </div>
+      </GsapReveal>
     </section>
   );
 }
@@ -632,11 +601,10 @@ function TrustSignals() {
 export default function ContactPage() {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#0B0918]">
-        <ScrollProgressBar />
+      <div className="relative overflow-x-clip bg-paper text-char">
         <ContactHero />
-        <OfficeLocations />
         <ContactFormSection />
+        <OfficeLocations />
         <TrustSignals />
       </div>
     </MotionConfig>
