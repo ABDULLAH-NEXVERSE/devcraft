@@ -37,7 +37,7 @@ function GrainCanvas({ desktop, className }: { desktop: boolean; className: stri
     if (!el) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const N = desktop ? 28000 : 11000;
-    const target = vShape(N, { res: desktop ? 380 : 260, hair: true, depth: 0.42 });
+    const target = vShape(N, { res: desktop ? 380 : 260, hair: true, depth: 0.3 });
 
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "low-power" });
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -133,17 +133,14 @@ function GrainCanvas({ desktop, className }: { desktop: boolean; className: stri
     const t0 = performance.now();
     let last = t0;
     const R = 0.42; // cursor influence radius (world units)
-    const SPIN = (Math.PI * 2) / 14; // one full revolution every ~14 s
-    let spin = 0;
     const frame = () => {
       raf = 0;
       if (!visible) return;
       const now = performance.now();
       const t = (now - t0) / 1000;
       const steps = Math.max(1, Math.min(3, Math.round((now - last) / 16.7)));
-      if (!reduced) spin += Math.min(0.05, (now - last) / 1000) * SPIN; // revolve about the V's own axis
       last = now;
-      // cursor → the V's local x (it is turned about Y); skip while nearly edge-on
+      // cursor → the V's local x (it sways slightly about Y)
       const cosA = Math.cos(group.rotation.y);
       const pOn = ptr.on && Math.abs(cosA) > 0.4;
       const plx = pOn ? ptr.x / cosA : 0;
@@ -187,7 +184,7 @@ function GrainCanvas({ desktop, className }: { desktop: boolean; className: stri
         posAttr.needsUpdate = true;
         ptr.rx += (ptr.trx - ptr.rx) * 0.04;
         ptr.ry += (ptr.try - ptr.ry) * 0.04;
-        group.rotation.y = spin + ptr.rx * 0.14;
+        group.rotation.y = Math.sin(t * 0.35) * 0.2 + ptr.rx * 0.14;
         group.rotation.x = Math.sin(t * 0.27) * 0.06 - ptr.ry * 0.08;
       }
       mat.uniforms.uTime.value = t;
