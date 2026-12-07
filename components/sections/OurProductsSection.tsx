@@ -98,7 +98,7 @@ export const OurProductsSection: React.FC = () => {
   }, []);
 
   return (
-    <section ref={root} id="products" data-voxel="hidden" data-tone="night" className="t-night glow-depth relative">
+    <section ref={root} id="products" data-tone="night" className="t-night glow-depth relative">
       <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
 
       <div className="relative z-10 mx-auto grid max-w-[1400px] gap-8 px-5 pt-24 sm:px-8 lg:grid-cols-12 lg:px-12 lg:pt-36">

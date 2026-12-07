@@ -52,82 +52,6 @@ export interface CaseStudyDetail {
 
 export const portfolioData: CaseStudyDetail[] = [
   {
-    slug: "prorota",
-    client: "ProRota",
-    clientLogo: "/assets/clients/prorota.svg",
-    title: "AI-Powered Workforce Management, BS 7858 Vetting & CRM Platform Suite",
-    liveUrl: "https://www.prorota.app/",
-    serviceSlug: "custom-software-development",
-    industrySlug: "procurement-compliance",
-    category: "Workflow Automation",
-    heroImage: "/images/products/prorota.webp",
-    mockupImage: "/assets/prorota2.png",
-    winBanner: "/images/products/prorota.webp",
-    caseFeatureImage: "/assets/prorota2.png",
-    summary:
-      "All-in-one platform suite for regulated service businesses: intelligent staff scheduling, biometric GPS attendance, BS 7858 background vetting, SIA licence monitoring, and AI workforce assistant.",
-    challenge:
-      "Service businesses in security, cleaning, and healthcare suffered from scheduling friction, spreadsheet vetting errors, SIA compliance breaches, and slow 14-day candidate onboarding cycles.",
-    solution:
-      "DevCraft engineered an end-to-end multi-tenant platform with automated shift constraint solvers, BS 7858 candidate vetting workflows, live GPS clock-ins, native mobile apps, and an embedded conversational AI assistant.",
-    results: [
-      { metric: "99.4%", label: "Automated Shift Allocation" },
-      { metric: "Zero", label: "Compliance Breaches" },
-      { metric: "<3 Days", label: "Candidate Onboarding (Down from 14)" },
-    ],
-    deliverables: [
-      "AI Workforce Scheduling & Shift Allocation Engine",
-      "ProRota Screening BS 7858 Background Vetting System",
-      "ProCRM Service Business Pipeline & Proposal Generator",
-      "Native iOS & Android GPS Attendance Apps",
-    ],
-    techStack: ["React", "Next.js", "TypeScript", "Node.js", "Python AI", "PostgreSQL", "Redis"],
-    testimonial: {
-      quote:
-        "ProRota completely transformed our operations from manual spreadsheets to an automated system running around the clock.",
-      author: "Director of Operations",
-      role: "Regulated Field Services Group",
-    },
-  },
-  {
-    slug: "nexeats",
-    client: "NexEats",
-    clientLogo: "/assets/clients/nexeats.svg",
-    title: "Multi-Vendor On-Demand Delivery Marketplace & NexRider Fleet Ops",
-    liveUrl: "https://www.nexeats.app/",
-    serviceSlug: "ecommerce-development",
-    industrySlug: "logistics-delivery",
-    category: "E-Commerce & Retail",
-    heroImage: "/images/products/nexeats.webp",
-    mockupImage: "/images/products/nexeats.webp",
-    winBanner: "/images/products/nexeats.webp",
-    caseFeatureImage: "/assets/nexrider.webp",
-    summary:
-      "Consumer food delivery marketplace connecting diners with local restaurants, featuring live GPS driver dispatch, bilingual ordering (French/Arabic), and companion NexRider fleet ops app.",
-    challenge:
-      "Operating a high-concurrency food delivery platform requires sub-second order dispatching, low-latency live GPS telemetry, dual-language RTL/LTR interface support, and automated partner payouts.",
-    solution:
-      "DevCraft built the entire ecosystem from scratch: a lightning-fast consumer ordering marketplace, interactive restaurant kitchen portal, automated dispatch algorithm, and dedicated native driver application.",
-    results: [
-      { metric: "<18min", label: "Average Dispatch Latency" },
-      { metric: "99.95%", label: "Checkout Reliability" },
-      { metric: "500+", label: "Active Restaurant Partners" },
-    ],
-    deliverables: [
-      "High-Traffic Consumer Web & Mobile Marketplace",
-      "Kitchen Display & Menu Catalog Terminal",
-      "NexRider GPS Turn-by-Turn Mobile Dispatch App",
-      "Bilingual (French/Arabic) Real-Time Ordering",
-    ],
-    techStack: ["Next.js", "Flutter", "Kotlin", "WebSockets", "Node.js", "PostgreSQL", "Google Maps API"],
-    testimonial: {
-      quote:
-        "DevCraft built a marketplace that rivals global apps in performance, speed, and real-time telemetry.",
-      author: "Product Director",
-      role: "NexEats Network",
-    },
-  },
-  {
     slug: "kamraj-enterprises",
     client: "Kamraj Enterprises",
     clientLogo: "/assets/clients/kamraj.svg",
@@ -201,6 +125,113 @@ export const portfolioData: CaseStudyDetail[] = [
         "Our digital reach expanded significantly across Middle Eastern and international scrap trading markets.",
       author: "Head of Trading",
       role: "Prime Commodities FZE",
+    },
+  },
+  {
+    slug: "etihad-publishers",
+    client: "Etihad Publishers & Printers",
+    clientLogo: "/assets/clients/etihad-publishers.png",
+    title: "Bilingual Educational Publishing & Offset Printing Platform",
+    liveUrl: "https://etihad-publisher-printer-website.vercel.app/",
+    serviceSlug: "web-development",
+    category: "Creative Studio & Publishing",
+    heroImage: "/images/products/etihad-publishers.webp",
+    mockupImage: "/images/products/etihad-publishers.webp",
+    winBanner: "/images/products/etihad-publishers.webp",
+    caseFeatureImage: "/images/products/etihad-publishers.webp",
+    summary:
+      "Educational textbook publisher and high-volume offset printer in Pakistan — pre-press, Heidelberg multi-colour printing, binding and nationwide wholesale distribution under one roof.",
+    challenge:
+      "Schools, publishers and wholesale buyers needed one place to understand Etihad's curriculum catalogue, press capability and distribution reach — in both English and Urdu — and a structured way to request quotes for complex print runs.",
+    solution:
+      "DevCraft built a bilingual English / Urdu (right-to-left) platform with a publications catalogue, services and machinery pages, a distribution network section and a three-step interactive RFQ builder that captures publication type, page count, quantity, paper, cover finish and binding.",
+    results: [
+      { metric: "EN + UR", label: "Bilingual, right-to-left ready" },
+      { metric: "3-step", label: "Interactive print RFQ builder" },
+      { metric: "6", label: "Print specs captured per quote" },
+    ],
+    deliverables: [
+      "Bilingual English / Urdu Web Platform",
+      "Curriculum Publications Catalogue",
+      "Interactive Print RFQ Estimator",
+      "Services, Machinery & Distribution Pages",
+    ],
+    techStack: ["Laravel", "Livewire", "PHP", "Vite", "Vercel"],
+  },
+  {
+    slug: "prorota",
+    client: "ProRota",
+    clientLogo: "/assets/clients/prorota.svg",
+    title: "AI-Powered Workforce Management, BS 7858 Vetting & CRM Platform Suite",
+    liveUrl: "https://www.prorota.app/",
+    serviceSlug: "custom-software-development",
+    industrySlug: "procurement-compliance",
+    category: "Workflow Automation",
+    heroImage: "/images/products/prorota.webp",
+    mockupImage: "/assets/prorota2.png",
+    winBanner: "/images/products/prorota.webp",
+    caseFeatureImage: "/assets/prorota2.png",
+    summary:
+      "All-in-one platform suite for regulated service businesses: intelligent staff scheduling, biometric GPS attendance, BS 7858 background vetting, SIA licence monitoring, and AI workforce assistant.",
+    challenge:
+      "Service businesses in security, cleaning, and healthcare suffered from scheduling friction, spreadsheet vetting errors, SIA compliance breaches, and slow 14-day candidate onboarding cycles.",
+    solution:
+      "DevCraft engineered an end-to-end multi-tenant platform with automated shift constraint solvers, BS 7858 candidate vetting workflows, live GPS clock-ins, native mobile apps, and an embedded conversational AI assistant.",
+    results: [
+      { metric: "99.4%", label: "Automated Shift Allocation" },
+      { metric: "Zero", label: "Compliance Breaches" },
+      { metric: "<3 Days", label: "Candidate Onboarding (Down from 14)" },
+    ],
+    deliverables: [
+      "AI Workforce Scheduling & Shift Allocation Engine",
+      "ProRota Screening BS 7858 Background Vetting System",
+      "ProCRM Service Business Pipeline & Proposal Generator",
+      "Native iOS & Android GPS Attendance Apps",
+    ],
+    techStack: ["React", "Next.js", "TypeScript", "Node.js", "Python AI", "PostgreSQL", "Redis"],
+    testimonial: {
+      quote:
+        "ProRota completely transformed our operations from manual spreadsheets to an automated system running around the clock.",
+      author: "Director of Operations",
+      role: "Regulated Field Services Group",
+    },
+  },
+  {
+    slug: "nexeats",
+    client: "NexEats",
+    clientLogo: "/assets/clients/nexeats.svg",
+    title: "Multi-Vendor On-Demand Delivery Marketplace & NexRider Fleet Ops",
+    liveUrl: "https://www.nexeats.app/",
+    serviceSlug: "ecommerce-development",
+    industrySlug: "logistics-delivery",
+    category: "E-Commerce & Retail",
+    heroImage: "/images/products/nexeats.webp",
+    mockupImage: "/images/products/nexeats.webp",
+    winBanner: "/images/products/nexeats.webp",
+    caseFeatureImage: "/assets/nexrider.webp",
+    summary:
+      "Consumer food delivery marketplace connecting diners with local restaurants, featuring live GPS driver dispatch, bilingual ordering (French/Arabic), and companion NexRider fleet ops app.",
+    challenge:
+      "Operating a high-concurrency food delivery platform requires sub-second order dispatching, low-latency live GPS telemetry, dual-language RTL/LTR interface support, and automated partner payouts.",
+    solution:
+      "DevCraft built the entire ecosystem from scratch: a lightning-fast consumer ordering marketplace, interactive restaurant kitchen portal, automated dispatch algorithm, and dedicated native driver application.",
+    results: [
+      { metric: "<18min", label: "Average Dispatch Latency" },
+      { metric: "99.95%", label: "Checkout Reliability" },
+      { metric: "500+", label: "Active Restaurant Partners" },
+    ],
+    deliverables: [
+      "High-Traffic Consumer Web & Mobile Marketplace",
+      "Kitchen Display & Menu Catalog Terminal",
+      "NexRider GPS Turn-by-Turn Mobile Dispatch App",
+      "Bilingual (French/Arabic) Real-Time Ordering",
+    ],
+    techStack: ["Next.js", "Flutter", "Kotlin", "WebSockets", "Node.js", "PostgreSQL", "Google Maps API"],
+    testimonial: {
+      quote:
+        "DevCraft built a marketplace that rivals global apps in performance, speed, and real-time telemetry.",
+      author: "Product Director",
+      role: "NexEats Network",
     },
   },
   {

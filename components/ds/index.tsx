@@ -24,7 +24,6 @@ export function Section({
   className = "",
   inner = "",
   bleed = false,
-  voxel,
   children,
 }: {
   tone?: Tone;
@@ -33,12 +32,10 @@ export function Section({
   className?: string;
   inner?: string;
   bleed?: boolean;
-  /** formation name for the home-page voxel field (see components/three/Voxels) */
-  voxel?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} data-tone={tone} data-voxel={voxel} className={`t-${tone} ${className}`}>
+    <section id={id} data-tone={tone} className={`t-${tone} ${className}`}>
       {grid && <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />}
       {bleed ? children : <div className={`relative z-10 mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12 ${inner}`}>{children}</div>}
     </section>

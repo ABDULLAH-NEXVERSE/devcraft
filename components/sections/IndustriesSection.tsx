@@ -50,7 +50,7 @@ export const IndustriesSection: React.FC = () => {
   }, []);
 
   return (
-    <section ref={root} data-voxel="hidden" data-tone="paper" className="t-paper relative">
+    <section ref={root} data-tone="paper" className="t-paper relative">
       <div className="relative z-10 mx-auto grid max-w-[1400px] gap-8 px-5 pt-24 sm:px-8 lg:grid-cols-12 lg:px-12 lg:pt-36">
         <div className="lg:col-span-8">
           <Index n="04">Industries</Index>

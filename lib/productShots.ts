@@ -18,6 +18,8 @@ const SHOTS: Record<string, { width: number; height: number }> = {
   "/images/products/jay-samuel-studio.webp": { width: 2880, height: 1800 },
   "/images/products/odlings.webp": { width: 2880, height: 1800 },
   "/images/products/glasgow-training-academy.webp": { width: 2880, height: 1800 },
+  // cropped at the end of the hero band (no empty strip below)
+  "/images/products/etihad-publishers.webp": { width: 2880, height: 1642 },
   // Fresh mobile capture (9:19)
   "/images/products/nexeats-mobile.webp": { width: 1170, height: 2469 },
   // Legacy assets still in use

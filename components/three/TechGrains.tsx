@@ -2,179 +2,17 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { LOGO } from "@/lib/brand/logo";
+import { GRAIN_FRAG, GRAIN_VERT, iconShape, mulberry, vShape, type Shape } from "./grains";
 
 /**
  * Tech stack as 3D grains. A few thousand particles start as the DevCraft V
  * (with its sparkle), then burst and re-assemble into each technology mark.
  * Shapes are sampled at runtime from the SVG paths of the icons rendered in
  * the grid next to it ([data-tech-icon] inside `iconsRoot`), so the grains
- * always match the visible logos.
- *
- * Palette only: mint / emerald / off-white grains on the dark section.
+ * always match the visible logos. Palette only.
  */
 
 export type TechItem = { name: string; role: string };
-
-const COL = {
-  em: new THREE.Color("#18CB96"),
-  mint: new THREE.Color("#8FB8AE"),
-  paper: new THREE.Color("#DCEBE6"),
-  spark: new THREE.Color("#FFFFFF"),
-};
-
-type Shape = { pos: Float32Array; col: Float32Array };
-
-// deterministic PRNG (stable shapes between renders)
-function mulberry(seed: number) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const RES = 160;
-
-/** Rasterise paths into a RES×RES mask and return the filled pixel coords. */
-function rasterise(
-  paths: string[],
-  box: [number, number, number, number],
-  rule: CanvasFillRule = "nonzero",
-) {
-  const c = document.createElement("canvas");
-  c.width = c.height = RES;
-  const g = c.getContext("2d", { willReadFrequently: true });
-  if (!g) return [] as number[];
-  const [x0, y0, x1, y1] = box;
-  const w = x1 - x0;
-  const h = y1 - y0;
-  const s = (RES * 0.9) / Math.max(w, h);
-  g.setTransform(
-    s,
-    0,
-    0,
-    s,
-    (RES - w * s) / 2 - x0 * s,
-    (RES - h * s) / 2 - y0 * s,
-  );
-  g.fillStyle = "#fff";
-  for (const d of paths) g.fill(new Path2D(d), rule);
-  const data = g.getImageData(0, 0, RES, RES).data;
-  const out: number[] = [];
-  for (let y = 0; y < RES; y++)
-    for (let x = 0; x < RES; x++)
-      if (data[(y * RES + x) * 4 + 3] > 140) out.push(x, y);
-  return out;
-}
-
-/** Turn filled pixels into N grains in a ±1.1 cube with a little depth. */
-function toShape(
-  layers: {
-    px: number[];
-    pick: (r: () => number) => THREE.Color;
-    weight: number;
-  }[],
-  n: number,
-  seed: number,
-): Shape {
-  const rand = mulberry(seed);
-  const pos = new Float32Array(n * 3);
-  const col = new Float32Array(n * 3);
-  const total = layers.reduce((a, l) => a + l.weight, 0);
-  let i = 0;
-  layers.forEach((l, li) => {
-    const count =
-      li === layers.length - 1 ? n - i : Math.round((n * l.weight) / total);
-    const cnt = l.px.length / 2;
-    for (let k = 0; k < count && i < n; k++, i++) {
-      const p = cnt ? Math.floor(rand() * cnt) * 2 : 0;
-      const x = cnt ? l.px[p] + rand() : RES / 2;
-      const y = cnt ? l.px[p + 1] + rand() : RES / 2;
-      pos[i * 3] = (x / RES - 0.5) * 2.2;
-      pos[i * 3 + 1] = -(y / RES - 0.5) * 2.2;
-      pos[i * 3 + 2] = (rand() - 0.5) * 0.26 + (li === 1 ? 0.12 : 0);
-      const c = l.pick(rand);
-      col[i * 3] = c.r;
-      col[i * 3 + 1] = c.g;
-      col[i * 3 + 2] = c.b;
-    }
-  });
-  return { pos, col };
-}
-
-const logoPick = (r: () => number) => {
-  const v = r();
-  return v < 0.52 ? COL.mint : v < 0.8 ? COL.paper : COL.em;
-};
-
-function vShape(n: number): Shape {
-  const [x0, , x1, y1] = LOGO.vBox;
-  const top = Math.min(LOGO.vBox[1], LOGO.hairV[1]);
-  const box: [number, number, number, number] = [x0, top, x1, y1];
-  const v = rasterise([LOGO.v], box);
-  const star = rasterise([LOGO.star], box);
-  // the sparkle sits in front of the V — drop V grains hidden behind it
-  const starSet = new Set<number>();
-  for (let i = 0; i < star.length; i += 2)
-    starSet.add(star[i + 1] * RES + star[i]);
-  const vOnly: number[] = [];
-  for (let i = 0; i < v.length; i += 2)
-    if (!starSet.has(v[i + 1] * RES + v[i])) vOnly.push(v[i], v[i + 1]);
-  return toShape(
-    [
-      {
-        px: vOnly,
-        pick: (r) => (r() < 0.86 ? COL.em : COL.mint),
-        weight: 0.68,
-      },
-      { px: star, pick: () => COL.spark, weight: 0.32 },
-    ],
-    n,
-    7,
-  );
-}
-
-function iconShape(svg: SVGSVGElement, n: number, seed: number): Shape {
-  const vb = (svg.getAttribute("viewBox") || "0 0 24 24")
-    .split(/[\s,]+/)
-    .map(Number);
-  const paths = Array.from(svg.querySelectorAll("path"))
-    .map((p) => p.getAttribute("d") || "")
-    .filter(Boolean);
-  const px = rasterise(paths, [vb[0], vb[1], vb[0] + vb[2], vb[1] + vb[3]]);
-  return toShape([{ px, pick: logoPick, weight: 1 }], n, seed);
-}
-
-const VERT = /* glsl */ `
-  attribute vec3 color;
-  attribute float seed;
-  uniform float uSize;
-  uniform float uPx;
-  varying vec3 vColor;
-  varying float vFade;
-  void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_Position = projectionMatrix * mv;
-    float s = uSize * (0.65 + seed * 0.7);
-    gl_PointSize = s * uPx / -mv.z;
-    vColor = color;
-    vFade = clamp(1.25 + position.z * 1.4, 0.45, 1.0); // grains further back read dimmer
-  }
-`;
-const FRAG = /* glsl */ `
-  varying vec3 vColor;
-  varying float vFade;
-  void main() {
-    vec2 c = gl_PointCoord - 0.5;
-    float d = length(c);
-    if (d > 0.5) discard;
-    float a = smoothstep(0.5, 0.18, d);
-    gl_FragColor = vec4(vColor * vFade, a);
-  }
-`;
 
 export function TechGrains({
   items,
@@ -253,12 +91,12 @@ export function TechGrains({
     geo.setAttribute("color", colAttr);
     geo.setAttribute("seed", new THREE.BufferAttribute(seeds, 1));
     const mat = new THREE.ShaderMaterial({
-      vertexShader: VERT,
-      fragmentShader: FRAG,
+      vertexShader: GRAIN_VERT,
+      fragmentShader: GRAIN_FRAG,
       transparent: true,
       depthWrite: false,
       blending: THREE.NormalBlending, // additive would wash dense areas to white, off-palette
-      uniforms: { uSize: { value: small ? 0.05 : 0.042 }, uPx: { value: 1 } },
+      uniforms: { uSize: { value: small ? 0.05 : 0.042 }, uPx: { value: 1 }, uTime: { value: 0 } },
     });
     const points = new THREE.Points(geo, mat);
     const group = new THREE.Group();
@@ -351,6 +189,7 @@ export function TechGrains({
         col.set(tgt.col);
         colAttr.needsUpdate = true;
       }
+      mat.uniforms.uTime.value = t;
       renderer.render(scene, camera);
       raf = requestAnimationFrame(frame);
     };

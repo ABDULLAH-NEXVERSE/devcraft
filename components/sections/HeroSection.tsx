@@ -4,7 +4,7 @@ import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Btn, Heading, Lead, RegMarks, Scramble } from "@/components/ds";
-import { HeroVoxelMobile } from "@/components/three";
+import { HeroGrains } from "@/components/three";
 
 const specs = [
   { k: "Teams", v: "02", note: "UK + Pakistan" },
@@ -37,8 +37,10 @@ export const HeroSection: React.FC = () => {
   }, []);
 
   return (
-    <section ref={root} data-voxel="v" data-voxel-side="0.95" data-voxel-scale="0.74" className="t-ink glow-depth relative overflow-hidden pt-24 lg:pt-28">
+    <section ref={root} className="t-ink glow-depth relative overflow-hidden pt-24 lg:pt-28">
       <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
+      {/* desktop: the grain V fills the right of the hero, behind the copy */}
+      <HeroGrains only="desktop" className="pointer-events-none absolute inset-y-0 right-0 w-[46%]" />
 
       <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
         {/* status strip */}
@@ -53,8 +55,8 @@ export const HeroSection: React.FC = () => {
           </span>
         </div>
 
-        {/* mobile voxel V */}
-        <HeroVoxelMobile className="relative -mx-5 h-[280px] sm:-mx-8 sm:h-[360px] lg:hidden" />
+        {/* mobile grain V */}
+        <HeroGrains only="mobile" className="relative -mx-5 h-[300px] sm:-mx-8 sm:h-[380px]" />
 
         <div data-h-copy className="grid gap-10 pb-14 pt-6 lg:grid-cols-12 lg:pb-20 lg:pt-16">
           <div className="lg:col-span-8">

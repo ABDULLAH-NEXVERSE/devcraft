@@ -38,7 +38,7 @@ export const TechStripSection: React.FC = () => {
   const [hover, setHover] = useState<number | null>(null);
   return (
     // the grain field owns this section — it opens as the V, then becomes each mark
-    <section data-voxel="hidden" data-tone="night" className="t-night glow-depth relative">
+    <section data-tone="night" className="t-night glow-depth relative">
       <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
       <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36" stagger={0.06}>
         <div data-reveal="heading" className="lg:w-[55%]">

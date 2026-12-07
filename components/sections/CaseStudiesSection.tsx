@@ -25,18 +25,18 @@ const work = [
     url: "primecommoditiesfze.com",
   },
   {
-    slug: "duralean-uk",
-    name: "Duralean UK",
-    industry: "Procurement & Compliance",
-    copy: "UK procurement and outsourcing company automating high-volume vendor compliance.",
-    img: "/images/products/duralean-uk.webp",
-    url: "duraleanuk.com",
+    slug: "etihad-publishers",
+    name: "Etihad Publishers & Printers",
+    industry: "Publishing & Print",
+    copy: "Educational publisher and offset printer — a bilingual English / Urdu platform with a live print-quote builder.",
+    img: "/images/products/etihad-publishers.webp",
+    url: "etihad-publisher-printer-website.vercel.app",
   },
 ];
 
 export const CaseStudiesSection: React.FC = () => {
   return (
-    <section data-voxel="hidden" data-tone="paper" className="t-paper relative border-t border-rule">
+    <section data-tone="paper" className="t-paper relative border-t border-rule">
       <div className="bp-grid pointer-events-none absolute inset-0 mx-auto max-w-[1400px]" aria-hidden />
       <GsapReveal className="relative z-10 mx-auto max-w-[1400px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
         <div data-reveal="heading" className="grid gap-8 lg:grid-cols-12">
